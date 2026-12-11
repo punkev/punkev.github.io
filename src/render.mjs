@@ -1,283 +1,431 @@
 import { readFileSync } from "node:fs";
-import {
-  profile,
-  skills,
-  experience,
-  education,
-  certifications,
-  projects,
-  posts,
-} from "./content.mjs";
+import { profile, aboutCopy, careerFocus, skills, experience, education, certifications, projects, posts } from "./content.mjs";
+import { renderMetadata } from "./seo.mjs";
 
 export const escape = (value) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        c
-      ],
-  );
+  String(value).replace(/[&<>"']/g, (character) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+
 const e = escape;
-export function icon(name, className = "") {
-  const source = readFileSync(
-    new URL(
-      `../assets/icons/${name === "fingerprint" ? "scan-line" : name}.svg`,
-      import.meta.url,
-    ),
-    "utf8",
-  );
-  return source.replace(
-    "<svg",
-    `<svg aria-hidden="true" focusable="false" class="icon ${className}"`,
-  );
+const iconSources = new Map();
+
+function icon(name, className = "") {
+  const filename = name === "fingerprint" ? "scan-line" : name;
+  if (!iconSources.has(filename)) {
+    const location = new URL(`../assets/icons/${filename}.svg`, import.meta.url);
+    iconSources.set(filename, readFileSync(location, "utf8"));
+  }
+  return iconSources.get(filename).replace("<svg", `<svg aria-hidden="true" focusable="false" class="icon ${className}"`);
 }
-const arrow = () => icon("arrow-up-right");
-const tagList = (tags) =>
-  `<ul class="tags">${tags.map((t) => `<li>${e(t)}</li>`).join("")}</ul>`;
-const link = (href, label, className = "text-link", external = false) =>
-  `<a class="${className}" href="${e(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}${external ? arrow() : icon("arrow-right")}</a>`;
+
+const tags = (values) => `<ul class="tags" role="list">${values.map((value) => `<li>${e(value)}</li>`).join("")}</ul>`;
+const mail = `mailto:${profile.email}`;
 const navItems = [
   ["index.html", "Home"],
   ["about.html", "About"],
   ["experience.html", "Experience"],
   ["projects.html", "Projects"],
-  ...(posts.length ? [["blogs.html", "Blogs"]] : []),
+  ["blogs.html", "Writing"],
 ];
 
-function header(page) {
-  return `<a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header"><div class="header-inner">
-    <a class="brand" href="index.html" aria-label="Kevin Dsouza home"><span class="brand-mark">k<span>d</span><i>.</i></span><span class="brand-name">Kevin Dsouza<span>APPLICATION SECURITY</span></span></a>
-    <button class="icon-button mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">${icon("menu")}</button>
-    <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">${navItems.map(([href, label]) => `<a href="${href}"${page === href || (page === "background.html" && href === "experience.html") ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
-    <a class="header-contact" href="mailto:${profile.email}">Let's connect ${arrow()}</a>
-  </div></header>`;
+function link(href, label, options = {}) {
+  const { className = "text-link", glyph = "", external = false, accessibleLabel = "" } = options;
+  const accessibleName = accessibleLabel ? ` aria-label="${e(accessibleLabel)}"` : "";
+  return `<a class="${className}" href="${e(href)}"${accessibleName}${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${glyph ? icon(glyph) : ""}${e(label)}</a>`;
 }
 
-function footer() {
-  return `<footer class="site-footer"><div class="footer-main wrap"><div><p class="eyebrow">GOOD SOFTWARE DESERVES GOOD SECURITY</p><h2>Let's build with security in mind.</h2><a class="email-link" href="mailto:${profile.email}">${profile.email}${arrow()}</a></div><div class="footer-links">${link(profile.github, "GitHub", "text-link", true)}${link(profile.linkedin, "LinkedIn", "text-link", true)}<a class="text-link" href="assets/files/kevin-dsouza-resume.pdf" target="_blank" rel="noopener">Resume ${icon("download")}</a></div></div><div class="footer-bottom wrap"><span>&copy; 2026 Kevin Dsouza</span><span class="mono">Thoughtful code. Stronger systems.</span><a href="#top" aria-label="Back to top">Back to top ${icon("arrow-up-right")}</a></div></footer>`;
+function resumeLink(label = "Résumé", className = "button primary-button") {
+  return link(profile.resume, label, { className, glyph: "download" });
+}
+
+function terminalButton(label = "Portfolio terminal") {
+  return `<button type="button" class="text-link terminal-launch" data-open-terminal>${icon("terminal")} ${e(label)}</button>`;
+}
+
+function header(page, base) {
+  const currentPage = page === "background.html" ? "experience.html" : page;
+  const navLinks = navItems.map(([href, label]) =>
+    `<a href="${base}${href}"${currentPage === href ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+  return `<a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="${base}index.html" aria-label="${e(profile.name)} home">
+          <span class="brand-mark" aria-hidden="true">${icon("shield-check")}</span>
+          <span>${e(profile.name)}</span>
+        </a>
+        <button class="icon-button mobile-menu" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">${icon("menu", "menu-open-icon")}${icon("x", "menu-close-icon")}</button>
+        <nav id="primary-nav" class="primary-nav" aria-label="Primary navigation">${navLinks}<a class="mobile-contact" href="#contact">Contact</a></nav>
+        ${link("#contact", "Contact", { className: "button header-contact", glyph: "mail" })}
+      </div>
+    </header>`;
+}
+
+function footer(base) {
+  return `<footer class="site-footer" id="contact" tabindex="-1">
+    <div class="wrap">
+      <div class="footer-main">
+        <div><p class="eyebrow">Contact</p><h2>Let’s talk application security.</h2>
+          ${link(mail, profile.email, { className: "email-link", glyph: "mail" })}
+        </div>
+        <nav class="footer-links" aria-label="Contact and professional profiles">
+          ${link(`${base}${profile.resume}`, "Résumé", { className: "text-link", glyph: "download" })}
+          ${link(profile.linkedin, "LinkedIn", { external: true })}
+          ${link(profile.github, "GitHub", { external: true })}
+          ${terminalButton()}
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 ${e(profile.name)}</span>
+        <span>${icon("map-pin")} ${e(profile.location)}</span>
+        ${link("#top", "Back to top")}
+      </div>
+    </div>
+  </footer>`;
 }
 
 function terminal() {
-  return `<dialog class="terminal-dialog" id="terminal-dialog" aria-labelledby="terminal-title"><div class="dialog-heading"><span id="terminal-title">${icon("terminal")} kevin@portfolio</span><button class="icon-button" type="button" data-close-terminal aria-label="Close terminal">${icon("x")}</button></div><div id="terminal-output" class="terminal-output" role="log" aria-live="polite"><p>Kevin Dsouza / Application Security Engineer</p><p class="muted">Available commands: about, skills, projects, experience, help, clear</p></div><form id="terminal-form" autocomplete="off"><label for="terminal-input" class="terminal-prompt">guest $</label><input id="terminal-input" name="command" aria-label="Portfolio terminal command" spellcheck="false" maxlength="200"><button class="icon-button" type="submit" aria-label="Run command">${icon("arrow-right")}</button></form></dialog>`;
+  return `<dialog class="terminal-dialog" id="terminal-dialog" aria-labelledby="terminal-title">
+    <div class="dialog-heading">
+      <h2 id="terminal-title">${icon("terminal")} Portfolio terminal</h2>
+      <button class="icon-button" type="button" data-close-terminal aria-label="Close terminal">${icon("x")}</button>
+    </div>
+    <div id="terminal-output" class="terminal-output" role="log" aria-label="Command output" aria-live="polite" tabindex="0">
+      <p>${e(profile.name)} / ${e(profile.headline)}</p>
+      <p class="muted">Type help for available commands.</p>
+    </div>
+    <form id="terminal-form" method="dialog" autocomplete="off">
+      <label for="terminal-input" class="terminal-prompt"><span aria-hidden="true">guest $</span><span class="sr-only">Portfolio terminal command</span></label>
+      <input id="terminal-input" name="command" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="200">
+      <button class="icon-button" type="submit" aria-label="Run command">${icon("chevron-right")}</button>
+    </form>
+  </dialog>`;
 }
 
-export function layout(page, title, description, content) {
-  const canonical = `https://punkev.github.io/${page === "index.html" ? "" : page}`;
+export function layout(page, content) {
+  const base = page === "404.html" ? "/" : "";
   return `<!doctype html>
-<html lang="en" id="top"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(title)} | Kevin Dsouza</title><meta name="description" content="${e(description)}"><meta name="theme-color" content="#101312"><meta name="color-scheme" content="dark"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:title" content="${e(title)} | Kevin Dsouza"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${e(title)} | Kevin Dsouza"><meta name="twitter:description" content="${e(description)}"><link rel="icon" href="assets/favicon.ico"><link rel="stylesheet" href="assets/css/site.css"><script src="assets/js/app.js" defer></script>${page === "index.html" ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "Person", name: profile.name, url: canonical, jobTitle: "Application Security Engineer", email: profile.email, worksFor: { "@type": "Organization", name: "Citibank" }, sameAs: [profile.github, profile.linkedin] })}</script>` : ""}</head><body data-page="${page}">${header(page)}<main id="main">${content}</main>${footer()}${terminal()}</body></html>\n`;
+<html lang="en" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  ${renderMetadata(page)}
+  <meta name="theme-color" content="#0c1117">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="${base}assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${base}assets/css/site.css">
+  <script src="${base}assets/js/app.js" defer></script>
+</head>
+<body data-page="${page}">
+  ${header(page, base)}
+  <main id="main" tabindex="-1">${content}</main>
+  ${footer(base)}
+  ${terminal()}
+</body>
+</html>
+`;
 }
 
-function sectionHeader(number, label, title, action = "") {
-  return `<div class="section-heading"><div><p class="eyebrow"><span>${number}</span> / ${label}</p><h2>${title}</h2></div>${action}</div>`;
-}
-function pageIntro(number, label, title, text, action = "") {
-  return `<section class="page-intro wrap"><div><p class="eyebrow"><span>${number}</span> / ${label}</p><h1>${title}<span class="accent">.</span></h1><p class="page-description">${text}</p></div>${action}</section>`;
+function sectionHeading(label, title, action = "") {
+  return `<div class="section-heading"><div><p class="eyebrow">${e(label)}</p><h2>${e(title)}</h2></div>${action}</div>`;
 }
 
-function codePanel(theme, iconName, caption, lines) {
-  return `<div class="project-visual code-visual ${theme}"><div class="code-caption">${icon(iconName)} ${caption}</div>${lines
-    .map(
-      ([key, value], index) =>
-        `<div class="code-line"><span>${String(index + 1).padStart(2, "0")}</span> <i>${key}</i>: ${value}</div>`,
-    )
-    .join("")}</div>`;
+function pageIntro(label, title, text, action = "") {
+  return `<section class="page-intro wrap">
+    <div><p class="eyebrow">${e(label)}</p><h1>${e(title)}</h1><p class="page-description">${e(text)}</p></div>
+    ${action ? `<div class="page-action">${action}</div>` : ""}
+  </section>`;
 }
 
-function projectVisual(p) {
-  if (p.id === "sage")
-    return codePanel("mint", "git-branch", "SAGE / SECURITY SEARCH", [
-      ["scope", "repositories"],
-      ["match", "vulnerable_patterns"],
-      ["review", "findings"],
-      ["action", "remediate"],
-    ]);
-  if (p.id === "scanner")
-    return codePanel("blue", "scan-line", "SCAN / PIPELINE", [
-      ["zap", "application"],
-      ["nikto", "server"],
-      ["tls", "testssl"],
-      ["report", "normalized"],
-    ]);
-  if (p.id === "security-pipelines")
-    return codePanel("blue", "workflow", "PIPELINE / RELEASE GATE", [
-      ["sast", "source"],
-      ["dast", "qualys"],
-      ["sca", "dependencies"],
-      ["gate", "engineer"],
-    ]);
-  if (p.id === "covert-channel")
-    return codePanel("rose", "network", "TCP / SOURCE PORT", [
-      ["field", "source port"],
-      ["payload", "encrypted"],
-      ["capture", "wireshark"],
-      ["detect", "snort"],
-    ]);
-  if (p.id === "wireless")
-    return codePanel("amber", "radio", "802.11 / FRAMES", [
-      ["deauth", "spoofed"],
-      ["beacon", "spoofed"],
-      ["probe", "flood"],
-      ["pmf", "802.11w"],
-    ]);
-  if (p.image)
-    return `<div class="project-visual report-visual ${p.theme}"><img src="assets/images/${p.image}" alt="Cover of the ${e(p.name)} report" width="1000" height="750" loading="lazy"><span class="visual-caption">${icon("file-text")} ORIGINAL RESEARCH</span></div>`;
-  return `<div class="project-visual compact-visual ${p.theme}">${icon(p.icon)}<span>${e(p.subtitle)}</span></div>`;
+const assessmentSteps = [
+  {
+    id: "model", label: "Model", glyph: "layers", title: "Map the trust boundaries",
+    text: "Trace how data and permissions move through the system. Use threat modeling to locate the assumptions that need testing.",
+    focus: ["Architecture", "Data flow", "Identity"],
+  },
+  {
+    id: "assess", label: "Assess", glyph: "scan-line", title: "Validate the security risk",
+    text: "Pair secure code review with manual application and API testing to establish which findings warrant action.",
+    focus: ["Code review", "Penetration testing", "API security"],
+  },
+  {
+    id: "remediate", label: "Remediate", glyph: "shield-check", title: "Verify the fix",
+    text: "Prioritize findings with engineering teams, validate fixes, and automate repeatable security checks.",
+    focus: ["Remediation", "Retesting", "DevSecOps"],
+  },
+];
+
+function architecture() {
+  const controls = assessmentSteps.map((step) => `
+    <a class="workflow-node" id="step-${step.id}" href="#workflow-${step.id}" data-architecture-tab>
+      ${icon(step.glyph)}<span>${e(step.label)}</span>
+    </a>`).join("");
+  const panels = assessmentSteps.map((step) => `
+    <div class="workflow-panel" id="workflow-${step.id}" data-architecture-panel>
+      <h3>${e(step.title)}</h3><p>${e(step.text)}</p>${tags(step.focus)}
+    </div>`).join("");
+  return `<figure class="workflow" data-architecture>
+    <figcaption class="workflow-heading">
+      <span class="workflow-mark">${icon("workflow")}</span>
+      <div><h2>Application security workflow</h2><p>Secure software development lifecycle</p></div>
+    </figcaption>
+    <div class="workflow-map">
+      <div class="workflow-boundary"><span>Assessment scope</span><span>Web · API · Services</span></div>
+      <nav class="workflow-nodes" data-architecture-tabs aria-label="Application security workflow stages">${controls}</nav>
+      <span class="workflow-result">${icon("check")} Verified remediation</span>
+    </div>
+    <div class="workflow-panels">${panels}</div>
+  </figure>`;
 }
 
-function certificationCard(c) {
-  const name = c.url
-    ? `<a class="cert-link" href="${e(c.url)}" target="_blank" rel="noopener noreferrer">${e(c.name)}${icon("arrow-up-right")}</a>`
-    : e(c.name);
-  return `<article class="certification"><span class="cert-code">${e(c.code)}</span><div><h3>${name}</h3><p>Issued ${e(c.date)}</p></div><span class="cert-status ${c.expired ? "expired" : ""}">${c.expired ? "Expired" : "GIAC certified"}</span></article>`;
+const engineeringProjects = () => projects.filter((project) => !project.earlier && project.category !== "Research");
+const researchReports = () => projects.filter((project) => project.report);
+
+function projectArt(project, report = false) {
+  return `<div class="project-art ${e(project.theme)}${report ? " report-art" : ""}" aria-hidden="true">
+    <span class="art-lines"></span><span class="art-mark">${icon(project.icon)}</span>
+    <span class="art-caption">${e(report ? "Technical report" : project.subtitle)}</span>
+  </div>`;
+}
+
+function featuredProject(project) {
+  return `<article class="featured-card card ${e(project.theme)}">
+    ${projectArt(project)}
+    <div class="card-content"><p class="eyebrow">${e(project.context)}</p>
+      <h3><a href="projects.html#${project.id}">${e(project.name)}</a></h3>
+      <p>${e(project.description)}</p>${tags(project.tags.slice(0, 3))}
+    </div>
+  </article>`;
+}
+
+function reportLink(project) {
+  return link(`assets/files/${project.report}`, "Read report (PDF)", {
+    glyph: "file-text",
+    className: "text-link report-link",
+    accessibleLabel: `Read report (PDF) for ${project.reportTitle}`,
+  });
+}
+
+function reportCard(project, showBibliography = false) {
+  return `<article class="report-card card ${e(project.theme)}">
+    ${projectArt(project, true)}
+    <div class="card-content"><p class="eyebrow">${e(project.context)}</p>
+      <h3>${e(showBibliography ? project.reportTitle : project.name)}</h3><p>${e(project.description)}</p>
+      ${showBibliography ? `<p class="report-byline">${e(project.reportAuthors.join(", "))}</p>` : ""}
+      <div class="inline-links">
+        ${reportLink(project)}
+        ${link(`projects.html#${project.id}`, "Case study", { accessibleLabel: `Case study: ${project.name}` })}
+      </div>
+    </div>
+  </article>`;
 }
 
 function credentialCodes() {
-  return certifications
-    .filter((c) => !c.expired)
-    .map((c) =>
-      c.url
-        ? `<a href="${e(c.url)}" target="_blank" rel="noopener noreferrer">${e(c.code)}</a>`
-        : e(c.code),
-    )
-    .join(' <span class="muted">/</span> ');
-}
-
-function companyMark(x) {
-  if (x.short === "Citi") return ["citi-symbol", "citi"];
-  if (x.short === "Northeastern") return ["neu-symbol", "NEU"];
-  if (x.short === "NetBrain") return ["", "NB"];
-  return ["", e(x.short.slice(0, 2).toUpperCase())];
-}
-
-function relatedLinks(x) {
-  const ids = x.projects || (x.project ? [x.project] : []);
-  if (!ids.length) return "";
-  return `<div class="role-links">${ids
-    .map((id) => {
-      const project = projects.find((p) => p.id === id);
-      return link(
-        `projects.html#${id}`,
-        project ? project.name : "Related project",
-      );
-    })
-    .join("")}</div>`;
-}
-
-function aboutCertFacts() {
-  const codes = certifications
-    .filter((c) => !c.expired)
-    .map((c) =>
-      c.url
-        ? `<a href="${e(c.url)}" target="_blank" rel="noopener noreferrer">${e(c.code)}</a>`
-        : e(c.code),
-    )
-    .join('<i class="cert-sep">|</i>');
-  return `<div><strong class="cert-codes">${codes}</strong><span>GIAC certifications</span></div>`;
-}
-
-function certificationBand() {
-  const current = certifications.filter((c) => !c.expired);
-  const earlier = certifications.filter((c) => c.expired);
-  return `<div class="certification-list">${current.map(certificationCard).join("")}</div>${
-    earlier.length
-      ? `<p class="earlier-credentials"><span class="eyebrow">EARLIER CREDENTIALS</span>${earlier
-          .map(
-            (c) =>
-              `<span>${e(c.name)} <span class="muted">${e(c.date)}</span></span>`,
-          )
-          .join("")}</p>`
-      : ""
-  }`;
-}
-
-const mainProjects = () => projects.filter((p) => !p.earlier);
-
-function projectCard(p, compact = false) {
-  const body = `<div class="project-content"><div class="project-meta"><span>${e(p.category)}</span><span>${p.number}</span></div><h3>${e(p.name)}</h3><p>${e(p.description)}</p>${compact ? `<div class="card-row">${tagList(p.tags.slice(0, 3))}${icon("arrow-right")}</div>` : `${tagList(p.tags)}<details class="project-details"><summary>Project details ${icon("chevron-down")}</summary><div class="project-detail-body"><p class="eyebrow">${e(p.context)}</p><p>${e(p.overview)}</p><ul class="detail-list">${p.points.map((x) => `<li>${e(x)}</li>`).join("")}</ul>${p.availability ? `<p class="availability">${icon("lock-keyhole")}${e(p.availability)}</p>` : ""}</div></details>${p.report ? `<a class="report-link" href="assets/files/${p.report}" target="_blank" rel="noopener">Read the report ${icon("file-text")}</a>` : ""}`}</div>`;
-  return compact
-    ? `<a class="project-card featured-card" href="projects.html#${p.id}">${projectVisual(p)}${body}</a>`
-    : `<article class="project-card" id="${p.id}">${projectVisual(p)}${body}</article>`;
+  return certifications.filter((credential) => !credential.expired).map((credential) =>
+    credential.url ? link(credential.url, credential.code, { external: true }) : `<span>${e(credential.code)}</span>`).join("");
 }
 
 export function home() {
-  return `<section class="home-hero wrap"><div class="hero-topline"><p class="eyebrow"><span class="accent">APPLICATION SECURITY ENGINEER</span></p><span class="location">${icon("map-pin")} South Florida, USA</span></div><h1>Kevin Dsouza<span class="accent">.</span></h1><div class="hero-body"><div class="hero-copy"><h2>Understand the code.<br>Secure what matters.</h2><p>I find the weaknesses behind the findings, validate real-world risk, and work with engineers to build more secure applications.</p><div class="hero-actions">${link("projects.html", "Explore my work", "button button-primary")}<a class="button button-secondary" href="assets/files/kevin-dsouza-resume.pdf" target="_blank" rel="noopener">${icon("download")} Resume</a></div></div><aside class="hero-profile" aria-label="Current role"><div class="current-label"><span class="status-dot"></span>CURRENTLY AT CITI</div><p class="hero-role">Information Tech Lead Analyst<br>Vice President<br><span class="hero-focus">Including AI platform security</span></p><div class="profile-divider"></div><div class="credential-inline">${icon("award")} <span>${credentialCodes()}</span><span class="mono muted">GIAC</span></div><a class="text-link" href="experience.html">My experience ${icon("arrow-right")}</a></aside></div><div class="hero-bottom"><span class="mono">CODE REVIEW <span>/</span> API SECURITY <span>/</span> DEVSECOPS</span><button class="terminal-launch" type="button" data-open-terminal>${icon("terminal")} Open terminal</button></div></section>
-  <section class="trust-band"><div class="wrap trust-inner"><span class="eyebrow trust-label">BUILT AT</span><span class="wordmark"><span class="wordmark-name">Citi</span><span class="wordmark-role">Vice President</span></span><span class="wordmark"><span class="wordmark-name">NetBrain</span><span class="wordmark-role">Security co-op</span></span><span class="wordmark"><span class="wordmark-name">Northeastern</span><span class="wordmark-role">M.S. and teaching</span></span><span class="wordmark"><span class="wordmark-name">TCS</span><span class="wordmark-role">Intern</span></span></div></section>
-  <section class="section wrap">${sectionHeader("01", "THE WORK", "Security, in practice.", link("projects.html", "All projects"))}<div class="featured-grid">${mainProjects()
-    .slice(0, 3)
-    .map((p) => projectCard(p, true))
-    .join("")}</div></section>
-  <section class="approach-section"><div class="wrap approach-layout"><div><p class="eyebrow"><span>02</span> / MY APPROACH</p><h2>A finding is only<br>the beginning.</h2><p>Good application security connects technical depth with a fix that works for the people building the software.</p>${link("about.html", "More about me")}</div><ol class="approach-list"><li><span class="step-number">01</span><div><h3>Understand the system</h3><p>Map code paths, trust boundaries, and the assumptions behind the design.</p></div>${icon("braces")}</li><li><span class="step-number">02</span><div><h3>Prove the risk</h3><p>Validate exploitability through hands-on testing and reproducible evidence.</p></div>${icon("scan-line")}</li><li><span class="step-number">03</span><div><h3>Make the fix practical</h3><p>Partner with engineers on prioritized, production-ready remediation.</p></div>${icon("shield-check")}</li></ol></div></section>
-  <section class="section wrap">${sectionHeader("03", "ON THE RECORD", "Research you can read.", link("projects.html", "All projects"))}<div class="report-preview">${projects
-    .filter((p) => p.report)
-    .map(
-      (p) =>
-        `<article class="report-card"><span class="eyebrow">${e(p.category)}</span><h3>${e(p.name)}</h3><p>${e(p.description)}</p><a class="report-link" href="assets/files/${p.report}" target="_blank" rel="noopener">Read the report ${icon("file-text")}</a></article>`,
-    )
-    .join("")}</div></section>`;
+  return `<section class="home-hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow hero-eyebrow">${e(profile.headline)}</p>
+      <h1>${e(profile.name)}<span class="hero-period" aria-hidden="true">.</span></h1>
+      <p class="hero-summary">${e(profile.summary)}</p>
+      <div class="hero-actions">${resumeLink()}${link("projects.html", "View projects", { className: "button secondary-button" })}</div>
+      <div class="hero-socials">${link(profile.linkedin, "LinkedIn", { external: true })}
+        ${link(profile.github, "GitHub", { external: true })}${link(mail, "Email", { glyph: "mail" })}${terminalButton("Terminal")}</div>
+    </div>
+    ${architecture()}
+  </section>
+  <section class="credibility wrap" aria-label="Career and certifications">
+    <div class="credential-cell">
+      <span class="credential-icon">${icon("shield-check")}</span>
+      <div><p class="eyebrow">Current role</p><p class="credential-title">Vice President, Citibank</p><p class="credential-caption">Information Tech Lead Analyst · Application security</p></div>
+      ${link("experience.html#citi", "Citi experience", { className: "text-link credential-link" })}
+    </div>
+    <div class="credential-cell">
+      <span class="credential-icon">${icon("award")}</span>
+      <div><p class="eyebrow">GIAC certifications</p><div class="credential-title credential-codes">${credentialCodes()}</div><p class="credential-caption">AI platform security · Web application defense</p></div>
+      ${link("about.html#certifications", "All credentials", { className: "text-link credential-link" })}
+    </div>
+  </section>
+  <section class="section wrap">
+    ${sectionHeading("Selected work", "Security engineering projects", link("projects.html", "All projects", { className: "button secondary-button" }))}
+    <div class="featured-grid">${engineeringProjects().slice(0, 3).map(featuredProject).join("")}</div>
+  </section>
+  <section class="section research-band"><div class="wrap">
+    ${sectionHeading("Research & writing", "Technical reports", link("blogs.html", "Writing and research", { className: "text-link section-link" }))}
+    <div class="report-grid">${researchReports().map((project) => reportCard(project)).join("")}</div>
+  </div></section>`;
+}
+
+function certificationCard(credential) {
+  return `<article class="card certification${credential.expired ? " expired" : ""}">
+    <div class="cert-top"><span class="credential-icon">${icon("award")}</span><span class="cert-code">${e(credential.code)}</span></div>
+    <div><h3>${e(credential.name)}</h3><p>Issued ${e(credential.date)}${credential.expired ? " · Expired" : ""}</p></div>
+    ${credential.url ? link(credential.url, "Verify credential", { external: true, glyph: "external-link" }) : ""}
+  </article>`;
 }
 
 export function about() {
-  return `${pageIntro("01", "INTRODUCTION", "A builder. A breaker.<br>An engineer", "I work at the intersection of how applications are built and how they can fail.")}
-  <section class="wrap about-layout"><div class="about-narrative"><p class="lead">I'm Kevin, an Application Security Engineer who likes to get close to the code.</p><p>My work spans manual penetration testing, secure code review, API security, and DevSecOps. I investigate the behavior behind a finding, connect it to business risk, and help development teams make the right fix.</p><p>At Citi, I work across business-critical web applications, APIs, and backend services. My experience includes deep Java/Spring assessments, white-box testing, threat modeling, security automation, and evaluating AI-driven security tools.</p><p>Before Citi, I brought security testing into Jenkins pipelines at NetBrain and completed a master's in cybersecurity at Northeastern. Teaching and mentoring graduate students shaped how I communicate technical findings: clearly, practically, and with the person on the other side in mind.</p><div class="inline-links">${link(profile.github, "GitHub", "text-link", true)}${link(profile.linkedin, "LinkedIn", "text-link", true)}</div></div><aside class="about-facts"><div><strong>5+</strong><span>Years of application security experience</span></div><div><strong>Web. API. Mobile.</strong><span>Assessment surfaces</span></div>${aboutCertFacts()}</aside></section>
-  <section id="skills" class="section wrap">${sectionHeader("02", "CAPABILITIES", "Depth across the lifecycle.")}<div class="skills-grid">${skills.map((s) => `<article class="skill-group"><div class="skill-title">${icon(s.icon)}<h3>${e(s.title)}</h3></div><p>${e(s.description)}</p>${tagList(s.items)}</article>`).join("")}</div></section>
-  <section class="education-band"><div class="section wrap">${sectionHeader("03", "FOUNDATIONS", "Education & credentials.")}<div class="education-grid">${education.map((x) => `<article class="education-item">${icon("graduation-cap")}<p class="eyebrow">${e(x.date)}</p><h3>${e(x.degree)}</h3><p>${e(x.school)}<br><span class="muted">${e(x.detail)}</span></p><span class="meta">${e(x.place)}</span></article>`).join("")}</div>${certificationBand()}</div></section>
-  <section class="section wrap beyond-section"><p class="eyebrow">BEYOND THE CODE</p><h2>Clear judgment. Good teamwork.</h2><p>At Northeastern, I also officiated intramural cricket, soccer, volleyball, and badminton from April to December 2022. Making decisions under pressure and keeping a game fair was a different kind of practice in communication and responsibility.</p></section>`;
+  return `${pageIntro("About Kevin Dsouza", "Application security, from design to delivery.",
+    "My work connects enterprise application assessments, security architecture, and secure software delivery.",
+    resumeLink("View résumé", "button secondary-button"))}
+  <section class="wrap about-layout" aria-label="Professional background">
+    <div class="about-narrative">${aboutCopy.map((paragraph) => `<p>${e(paragraph)}</p>`).join("")}</div>
+    <aside class="card about-focus">
+      <span class="credential-icon">${icon("layers")}</span><h2>Engineering focus</h2>
+      ${tags(profile.focus)}<p>${e(careerFocus)}</p>${link("#skills", "Explore security skills")}
+    </aside>
+  </section>
+  <section id="skills" class="section wrap">
+    ${sectionHeading("Security domains", "Skills across the secure SDLC")}
+    <div class="skills-grid">${skills.map((skill) => `<article class="card skill-group">
+      <span class="credential-icon">${icon(skill.icon)}</span><h3>${e(skill.title)}</h3>
+      <p>${e(skill.description)}</p>${tags(skill.items)}
+    </article>`).join("")}</div>
+  </section>
+  <section id="certifications" class="section research-band"><div class="wrap">
+    ${sectionHeading("Professional credentials", "Certifications")}
+    <div class="certification-list">${certifications.map(certificationCard).join("")}</div>
+  </div></section>
+  <section class="section wrap">
+    ${sectionHeading("Education", "Cybersecurity and engineering")}
+    <div class="education-grid">${education.map((item) => `<article class="card education-item">
+      <span class="credential-icon">${icon("graduation-cap")}</span>
+      <div><p class="eyebrow">${e(item.date)}</p><h3>${e(item.degree)}</h3>
+      <p>${e(item.school)} · ${e(item.detail)}</p><p class="meta">${e(item.place)}</p></div>
+    </article>`).join("")}</div>
+    <p class="community-note">At Northeastern, I also officiated intramural cricket, soccer, volleyball, and badminton from April to December 2022.</p>
+  </section>`;
 }
 
-function contributionItems(highlights) {
-  return highlights
-    .map((h) => `<li>${icon("check")}<span>${e(h)}</span></li>`)
-    .join("");
+function contributionList(items) {
+  return `<ul class="contribution-list" role="list">${items.map((item) => `<li>${icon("check")}<span>${e(item)}</span></li>`).join("")}</ul>`;
 }
 
-function roleBody(x) {
-  if (x.positions) {
-    return `<h3 class="eyebrow">POSITIONS</h3><div class="role-positions">${x.positions
-      .map(
-        (p) =>
-          `<section class="role-position"><div class="role-position-heading"><h3>${e(p.title)}</h3><span>${e(p.date)}</span></div><ul class="contribution-list">${contributionItems(p.highlights)}</ul></section>`,
-      )
-      .join("")}</div>`;
-  }
-  if (x.areas) {
-    return `<h3 class="eyebrow">THE WORK</h3><div class="role-positions">${x.areas
-      .map(
-        (a) =>
-          `<section class="role-position"><div class="role-position-heading"><h3>${e(a.title)}</h3></div><ul class="contribution-list">${contributionItems(a.highlights)}</ul></section>`,
-      )
-      .join("")}</div>`;
-  }
-  return `<h3 class="eyebrow">CONTRIBUTIONS</h3><ul class="contribution-list">${contributionItems(x.highlights)}</ul>`;
+function roleBody(role) {
+  const sections = role.positions ?? role.areas;
+  if (!sections) return contributionList(role.highlights);
+  return `<div class="role-positions">${sections.map((item) => `<section class="role-position">
+    <div class="role-position-heading"><h3>${e(item.title)}</h3>${item.date ? `<p>${e(item.date)}</p>` : ""}</div>
+    ${contributionList(item.highlights)}
+  </section>`).join("")}</div>`;
 }
 
-function rolePanel(x) {
-  const [symbolClass, symbol] = companyMark(x);
-  return `<article id="panel-${x.id}" class="role-panel" data-role-panel aria-labelledby="tab-${x.id}" tabindex="0"><div class="role-heading"><div class="company-symbol ${symbolClass}">${symbol}</div><div><p class="eyebrow">${e(x.company)}${x.current ? ' <span class="current-badge">CURRENT</span>' : ""}</p><h2>${e(x.role)}</h2><p class="role-level">${e(x.level)}</p></div></div><div class="role-metadata"><span>${e(x.date)}</span><span>${icon("map-pin")}${e(x.location)}</span><span>${e(x.type)}</span></div><p class="role-intro">${e(x.intro)}</p>${x.note ? `<p class="role-note">${e(x.note)}</p>` : ""}${roleBody(x)}<div class="role-focus"><h3 class="eyebrow">FOCUS AREAS</h3>${tagList(x.tags)}</div>${relatedLinks(x)}</article>`;
+function relatedProjects(role) {
+  const ids = role.projects ?? (role.project ? [role.project] : []);
+  if (!ids.length) return "";
+  const related = projects.filter((project) => ids.includes(project.id));
+  return `<div class="role-links"><h3>Related projects</h3><div class="inline-links">${related.map((project) =>
+    link(`projects.html#${project.id}`, project.name)).join("")}</div></div>`;
+}
+
+function rolePanel(role) {
+  return `<article id="panel-${role.id}" class="role-panel card" data-role-panel>
+    <span class="role-anchor" id="${role.id}" aria-hidden="true"></span>
+    <header class="role-header">
+      <div class="role-topline"><p class="eyebrow">${e(role.company)}</p>${role.current ? '<span class="current-badge">Current role</span>' : ""}</div>
+      <h2>${e(role.role)}</h2><p class="role-level">${e(role.level)}</p>
+      <ul class="role-metadata" role="list"><li>${e(role.date)}</li><li>${icon("map-pin")}${e(role.location)}</li><li>${e(role.type)}</li></ul>
+    </header>
+    <p class="role-intro">${e(role.intro)}</p>${role.note ? `<p class="role-note">${e(role.note)}</p>` : ""}
+    ${roleBody(role)}${tags(role.tags)}${relatedProjects(role)}
+  </article>`;
 }
 
 export function career() {
-  return `${pageIntro("02", "EXPERIENCE", "From building applications<br>to securing them", "A career across application security, engineering, research, and teaching.", `<a class="button button-secondary" href="assets/files/kevin-dsouza-resume.pdf" target="_blank" rel="noopener">${icon("download")} Full resume</a>`)}
-  <section class="wrap career-section"><div class="career-selector"><p class="eyebrow career-label">THE JOURNEY <span>${experience.length} ROLES</span></p><div class="role-tabs" aria-label="Career roles">${experience.map((x, i) => `<a id="tab-${x.id}" class="role-tab${i === 0 ? " selected" : ""}" href="#panel-${x.id}" data-role="${x.id}"><span class="timeline-node"></span><span class="role-tab-copy"><span class="tab-date">${e(x.date)}</span><strong>${e(x.short)}</strong><span class="tab-role">${e(x.id === "citi" ? "VP and AVP" : x.role)}</span></span>${icon("chevron-right")}</a>`).join("")}</div></div><div class="career-detail">${experience.map(rolePanel).join("")}<div class="career-pagination"><button type="button" class="icon-button" data-role-prev aria-label="Previous role">${icon("arrow-left")}</button><span id="role-position" class="mono" aria-live="polite">01 / ${String(experience.length).padStart(2, "0")}</span><button type="button" class="icon-button" data-role-next aria-label="Next role">${icon("arrow-right")}</button></div></div></section><section class="career-footnote wrap"><span>${icon("graduation-cap")} M.S. Cybersecurity, Northeastern University</span>${link("about.html#skills", "Skills & credentials")}</section>`;
+  return `${pageIntro("Experience", "Enterprise application security experience.",
+    "From hands-on security assessments and product testing to leading secure SDLC adoption and vulnerability governance at Citibank.",
+    resumeLink("View résumé", "button secondary-button"))}
+  <section class="wrap career-section" aria-label="Career timeline">
+    <div class="career-selector">
+      <p class="eyebrow career-label">Career timeline</p>
+      <nav class="role-tabs" aria-label="Career roles">${experience.map((role) => `
+        <a id="tab-${role.id}" class="role-tab" href="#panel-${role.id}" data-role="${role.id}">
+          <span class="timeline-node" aria-hidden="true"></span>
+          <span class="role-tab-copy"><small>${e(role.date)}</small><strong>${e(role.short)}</strong><span>${e(role.id === "citi" ? "Vice President and Assistant Vice President" : role.role)}</span></span>
+          ${icon("chevron-right")}
+        </a>`).join("")}
+      </nav>
+    </div>
+    <div class="career-detail">
+      ${experience.map(rolePanel).join("")}
+      <div class="career-pagination">
+        <button type="button" class="icon-button" data-role-prev aria-label="Previous role">${icon("arrow-left")}</button>
+        <span id="role-position" class="mono" aria-live="polite">1 / ${experience.length}</span>
+        <button type="button" class="icon-button" data-role-next aria-label="Next role">${icon("arrow-right")}</button>
+      </div>
+    </div>
+  </section>
+  <div class="wrap career-footnote">${link("about.html#skills", "Explore application security skills")} ${link("about.html#certifications", "View certifications")}</div>`;
+}
+
+function projectCard(project) {
+  return `<article class="project-card card ${e(project.theme)}" id="${project.id}">
+    ${projectArt(project)}
+    <div class="card-content"><p class="eyebrow">${e(project.context)}</p>
+      <h3>${e(project.name)}</h3><p>${e(project.description)}</p>${tags(project.tags)}
+      <details class="project-details">
+        <summary>Case study ${icon("chevron-down")}</summary>
+        <dl class="project-detail-body">
+          <div><dt>Problem</dt><dd>${e(project.problem)}</dd></div>
+          <div><dt>Technical approach</dt><dd>${e(project.approach)}</dd></div>
+          <div><dt>Security impact</dt><dd>${e(project.impact)}</dd></div>
+        </dl>
+      </details>
+      ${project.availability ? `<p class="availability">${icon("lock-keyhole")} ${e(project.availability)}</p>` : ""}
+      ${project.report ? reportLink(project) : ""}
+    </div>
+  </article>`;
 }
 
 export function projectPage() {
-  const current = mainProjects();
-  const earlier = projects.filter((p) => p.earlier);
-  return `${pageIntro("03", "PROJECTS", "Built to understand.<br>Engineered to secure", "Security tooling, hands-on research, and the engineering work behind my practice.", link(profile.github, "GitHub profile", "button button-secondary", true))}<section class="wrap projects-section"><div class="collection-heading"><h2>Project collection <span>${String(current.length).padStart(2, "0")}</span></h2><span class="meta">Engineering / Research</span></div><div class="projects-grid">${current.map((p) => projectCard(p)).join("")}</div></section>${earlier.length ? `<section class="wrap projects-section earlier-work"><div class="collection-heading"><h2>Earlier work</h2><span class="meta">Before application security</span></div><div class="projects-grid">${earlier.map((p) => projectCard(p)).join("")}</div></section>` : ""}`;
+  const research = projects.filter((project) => project.category === "Research");
+  return `${pageIntro("Project portfolio", "Applied security engineering.",
+    "Security automation, secure delivery, and research on application, network, and wireless controls.",
+    link(profile.github, "GitHub profile", { className: "button secondary-button", external: true }))}
+  <nav class="wrap jump-nav" aria-label="Project sections">
+    ${link("#engineering", "Security engineering")}${link("#research", "Research")}${link("#earlier-work", "Earlier work")}
+  </nav>
+  <section class="section wrap projects-section" id="engineering">
+    ${sectionHeading("Case studies", "Security engineering")}
+    <div class="projects-grid">${engineeringProjects().map(projectCard).join("")}</div>
+  </section>
+  <section class="section research-band" id="research"><div class="wrap">
+    ${sectionHeading("Academic work", "Network and wireless security research")}
+    <div class="projects-grid">${research.map(projectCard).join("")}</div>
+  </div></section>
+  <section class="section wrap projects-section" id="earlier-work">
+    ${sectionHeading("Software development", "Earlier work")}
+    <div class="projects-grid">${projects.filter((project) => project.earlier).map(projectCard).join("")}</div>
+  </section>`;
 }
 
 export function blogPage() {
-  const entries = posts
-    .map(
-      (p, i) =>
-        `<article class="blog-entry"><span class="blog-number mono">${String(i + 1).padStart(2, "0")}</span><div><div class="blog-entry-meta"><p class="eyebrow">${e(p.category)}</p><span class="draft-label">${e(p.status)}</span></div><h2>${e(p.title)}</h2><p>${e(p.description)}</p></div></article>`,
-    )
-    .join("");
-  return `${pageIntro("04", "BLOGS", "Notes from<br>the security desk", "Application security, code review, and the questions emerging around AI.")}
-  <section class="wrap blog-layout"><aside class="blog-sidebar"><div class="journal-mark">${icon("book-open")}</div><h2>The notebook</h2><p>Research, practical observations, and ideas still taking shape.</p><div class="blog-status"><span class="eyebrow">PUBLICATION STATUS</span><p>${posts.length ? "Articles on the desk." : "No articles yet."}</p></div><a class="text-link" href="projects.html">Read existing research ${icon("arrow-right")}</a></aside><div class="blog-list"><div class="collection-heading"><h2>On the writing desk</h2><span class="meta">${posts.length ? `${String(posts.length).padStart(2, "0")} articles` : "No articles yet"}</span></div>${entries || `<div class="blog-empty-note">${icon("file-text")}<p>Nothing published here yet. Completed technical reports are available in <a href="projects.html">Projects</a>.</p></div>`}</div></section>`;
+  const writing = posts.map((post) => `<article class="card blog-entry">
+    <p class="eyebrow">${e(post.category)}</p><h3>${e(post.title)}</h3><p>${e(post.description)}</p>
+  </article>`);
+  return `${pageIntro("Writing", "Security research & writing.",
+    "Technical reports on vulnerability discovery, network monitoring, and wireless security controls.")}
+  <section class="section wrap writing-section">
+    ${sectionHeading("Research library", "Original technical reports", link("projects.html#research", "Research case studies"))}
+    <div class="report-grid">${researchReports().map((project) => reportCard(project, true)).join("")}</div>
+  </section>
+  <section class="wrap journal-section">
+    <div class="card journal-note"><span class="credential-icon">${icon("book-open")}</span>
+      <div><h2>Blog</h2><p>${writing.length ? "Articles on application and product security." : "Blog posts are forthcoming. The technical reports above are available now."}</p></div>
+    </div>
+    ${writing.join("")}
+  </section>`;
 }
 
 export function notFound() {
-  return `<section class="wrap not-found"><p class="eyebrow">404 / PAGE NOT FOUND</p><h1>Outside the scope<span class="accent">.</span></h1><p>This page doesn't exist. Let's get you back to the portfolio.</p>${link("index.html", "Back to home", "button button-primary")}</section>`;
+  return `<section class="wrap not-found">
+    <p class="eyebrow">404 · Page not found</p><h1>This page is unavailable.</h1>
+    <p>Browse the portfolio or find a security project.</p>
+    <div class="inline-links">${link("/index.html", "Portfolio home", { className: "button primary-button" })}
+      ${link("/projects.html", "Browse projects", { className: "button secondary-button" })}</div>
+  </section>`;
 }

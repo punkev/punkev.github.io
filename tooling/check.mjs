@@ -9,6 +9,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 for (const file of [
   "src/content.mjs",
   "src/render.mjs",
+  "src/seo.mjs",
   "tooling/build.mjs",
   "tooling/serve.mjs",
   "assets/js/app.js",
@@ -60,9 +61,12 @@ assert.equal(
 assert.ok(
   experience
     .find((x) => x.id === "neu-research")
-    .note.includes("not employment"),
+    .note.startsWith("Unpaid volunteer capstone"),
 );
 assert.equal(projects.filter((x) => x.report).length, 3);
+for (const { image } of projects.filter((project) => project.image)) {
+  assert.ok(existsSync(path.join(root, "dist", "assets", "images", image)), `Existing research image: ${image}`);
+}
 const bundled = path.resolve(
   path.dirname(process.execPath),
   "../../python/python.exe",

@@ -38,10 +38,10 @@ exclude: [
    node_modules,
    dist,
    package.json,
+   NetBrain_Technologies_Detailed_Experience.md,
    .openai,
    .preview
 ]
 plugins:
    - jekyll-seo-tag
    - jemoji
-   - jekyll-sitemap

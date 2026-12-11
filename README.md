@@ -1,51 +1,64 @@
-# Kevin Dsouza | Application Security Portfolio
+# Kevin Dsouza · Application Security Portfolio
 
-A responsive, static web application with Home, About, Experience, Projects, and Blogs. The site uses native HTML, CSS, and JavaScript, with a small Node.js generator to keep content and shared layouts consistent. There are no production dependencies, trackers, or remote font requests.
+A static portfolio for Kevin Dsouza’s application security career, technical projects, research, writing, and credentials. A small Node.js generator produces the GitHub Pages files and a standalone `dist/` preview. The site uses native HTML, CSS, and JavaScript with self-hosted assets.
 
-## Run locally
+## Local preview
 
-Requires Node.js 20 or newer. No dependency installation is needed.
-
-```sh
-node tooling/build.mjs
-node tooling/serve.mjs
-```
-
-The server prints its local URL and selects the next port if 4173 is occupied. The generated root `index.html` also works directly in a browser.
-
-## Edit the portfolio
-
-- `src/content.mjs`: resume-backed experience, skills, certifications, projects, and planned writing.
-- `src/render.mjs`: page templates and shared navigation/footer.
-- `assets/css/site.css`: responsive layout and design tokens.
-- `assets/js/app.js`: career tabs, mobile navigation, project deep links, and the portfolio terminal.
-- `assets/files/`: downloadable resume and the original research reports.
-
-Run `node tooling/build.mjs` after changes. It updates the root HTML for the existing GitHub Pages setup and writes a deployable copy to `dist/`. `background.html` remains available as an experience-page alias. The build only copies site assets and generated pages into `dist/`.
-
-The career timeline supports keyboard navigation and direct role links, with a full readable history when JavaScript is disabled. Project details use native disclosure controls. Terminal input is rendered as plain text. Layouts support mobile devices and reduced-motion preferences.
-
-## Validate
+Use Node.js 20 or later and Python 3.9 or later. The project has zero npm dependencies.
 
 ```sh
-node tooling/check.mjs
+npm run build
+npm run check
+npm run dev
 ```
 
-The check uses Node.js and Python 3's standard library. Set `PYTHON` to a Python executable if it is not on PATH. It verifies JavaScript syntax, every local link and anchor, asset availability, document landmarks, career-panel relationships, and key resume facts. No automated browser testing is included.
+Open the loopback URL printed by the server. The default is `http://127.0.0.1:4173/`. The server selects the next available port when needed.
 
-## Content notes
+| Page | Route |
+| --- | --- |
+| Home | `/` |
+| About & credentials | `/about.html` |
+| Experience | `/experience.html` |
+| Projects & research | `/projects.html` |
+| Writing | `/blogs.html` |
+| Legacy experience alias | `/background.html` |
+| Error page | `/404.html` or an unknown path |
 
-The supplied September 2026 CV is the source of truth. Citi's VP role starts in May 2026; the preceding AVP role runs from February 2023 to May 2026. The Northeastern ITS capstone is volunteer research, not employment. Security+ and CEH are labeled expired. Blog topics remain planned articles. Professional tools without a public repository are labeled accordingly.
+## Update the site
 
-The downloadable PDF was regenerated from the supplied CV. To regenerate it from a future Markdown CV, use Python with ReportLab:
+| File | Purpose |
+| --- | --- |
+| `src/content.mjs` | Resume-backed profile, career, skills, certifications, projects, and writing |
+| `src/render.mjs` | Public page templates, navigation, and shared HTML |
+| `src/seo.mjs` | Titles, descriptions, canonical URLs, JSON-LD, social metadata, and crawler configuration |
+| `assets/css/site.css` | Dark theme, design tokens, component styles, and responsive layouts |
+| `assets/js/app.js` | Mobile navigation, portfolio terminal, career selection, project links, and architecture diagram |
+| `assets/files/` | Resume and original research reports |
+| `assets/images/social-preview.png` | 1200 × 630 portfolio preview card |
+
+Run `npm run build` after editing. Commit the regenerated root HTML, `sitemap.xml`, and `robots.txt` alongside the source. `dist/` is ignored by Git. The former experience route still serves the career page and uses `/experience.html` as its canonical URL. Both the static output and Jekyll configuration exclude the tracked NetBrain source notes from the website.
+
+The portfolio uses native links and disclosure controls for core content. JavaScript enhances the experience selector, diagram, and terminal. The layouts honor reduced-motion preferences, and the available terminal commands are a local allowlist. Terminal input is displayed as text.
+
+## Validation
+
+`npm run check` checks JavaScript syntax, resume-backed chronology and credential status, generated page parity, local routes and anchors, image attributes, accessible control references, metadata, structured data, the sharing image, and sitemap and robots consistency. The Python script uses the standard library. Set `PYTHON` to the Python executable if needed.
+
+Use the local HTTP preview for browser checks. Include direct career and project links, the mobile menu, keyboard navigation, the terminal, diagram selection, reduced motion, and the real error response. Local Lighthouse runs provide lab scores. Field Core Web Vitals and search indexing require a live deployment.
+
+## Content and assets
+
+The CV and documented site corrections back the career history. Citi’s VP role starts in May 2026 and the AVP role runs from February 2023 to May 2026. The site retains its corrected June 2018 Scoutflo start date. The preserved resume PDF gives June 2019. The Northeastern ITS capstone was unpaid volunteer research. Security+ and CEH are marked expired. The writing page credits the authors of the original reports in its reading list and structured data. Internal professional tooling is described at a high level.
+
+The existing resume PDF and research reports are maintained under `assets/files/`. The following commands use ReportLab to regenerate the resume from a future Markdown CV.
 
 ```sh
 python tooling/resume.py path/to/updated-cv.md assets/files/kevin-dsouza-resume.pdf
-node tooling/build.mjs
+npm run build
 ```
 
-## Assets and hosting
+Lucide icons are vendored under `assets/icons/LICENSE`. DM Sans and IBM Plex Mono are distributed under their respective SIL Open Font License files in `assets/fonts/`. The original report thumbnail files remain available at their existing paths. Report cards use lightweight, decorative artwork.
 
-Icons are vendored from Lucide (`assets/icons/LICENSE`). DM Sans is self-hosted under the SIL Open Font License (`assets/fonts/OFL.txt`). Research thumbnails are rendered from the existing reports.
+## Hosting
 
-The repository remains compatible with GitHub Pages. Sites uses `.openai/hosting.json` and the static `dist/` output for a separate private review deployment. Publishing to GitHub Pages requires a separate push to the GitHub remote.
+GitHub Pages serves the generated root files. The existing Sites manifest points to the standalone `dist/` build. Both build targets use the same templates and assets. The production canonical host is `https://punkev.github.io/`.

@@ -1,84 +1,103 @@
 export const profile = {
   name: "Kevin Dsouza",
+  headline: "Application Security Engineer",
+  location: "South Florida, USA",
   email: "kevin.dsouza.cyber@gmail.com",
   github: "https://github.com/punkev",
   linkedin: "https://www.linkedin.com/in/kevin-dsouza-1906/",
+  resume: "assets/files/kevin-dsouza-resume.pdf",
+  experienceYears: "5+",
+  focus: ["Secure code review", "API security", "AI security"],
   summary:
-    "Application Security Engineer with 5+ years of experience in manual penetration testing, source code review, API security, and DevSecOps across enterprise environments.",
+    "As a Vice President at Citibank, I lead secure software delivery and vulnerability governance. My work spans penetration testing, secure code review, and API security.",
 };
+
+export const aboutCopy = [
+  `I’m Kevin Dsouza, a cybersecurity engineer with ${profile.experienceYears} years of experience in application security. I bring code review and hands-on testing to product security, working with engineers to fix the issues that carry the most risk.`,
+  "As a Vice President at Citibank, I lead Secure SDLC adoption and vulnerability governance for business-critical applications. My work spans Java and Spring code reviews, threat modeling for APIs and authentication flows, and evaluating AI security tools against known weaknesses.",
+  "Before Citi, I integrated application security checks into Jenkins release pipelines at NetBrain Technologies. I earned an M.S. in Cybersecurity at Northeastern University, where I built a vulnerability scanning framework with a capstone team and mentored students in hands-on security labs.",
+];
+
+export const careerFocus =
+  "I’m interested in Senior Application Security Engineer, Product Security Engineer, and Offensive Security Engineer roles that combine hands-on assessment with responsibility for driving fixes.";
 
 export const skills = [
   {
-    title: "Application security",
+    title: "AppSec & product security",
     icon: "shield-check",
-    description: "Understand the system. Find the paths that should not exist.",
+    description: "Find weaknesses in the design and implementation of applications and APIs.",
     items: [
       "Threat modeling",
       "Secure code review",
       "Web penetration testing",
-      "API security testing",
-      "Risk-based prioritization",
-      "Defense-in-depth",
+      "API security",
+      "White-box testing",
+      "Burp Suite",
+      "Postman",
     ],
   },
   {
-    title: "AI security",
+    title: "AI & LLM security",
     icon: "scan-line",
-    description: "Judge the tool before you trust the finding.",
+    description: "Evaluate AI-assisted code security and assess how LLM applications handle untrusted inputs.",
     items: [
       "AI code-security evaluation",
       "LLM application security",
       "Prompt injection",
       "OWASP LLM risks",
-      "Finding-to-CWE mapping",
+      "CWE mapping",
     ],
   },
   {
-    title: "Secure delivery",
+    title: "DevSecOps & secure delivery",
     icon: "workflow",
-    description: "Make security part of how software gets built.",
+    description: "Integrate security checks into builds and releases so teams can validate fixes as software changes.",
     items: [
-      "DevSecOps",
+      "Secure SDLC",
       "CI/CD security",
       "SAST",
       "DAST",
       "SCA",
       "RASP",
-      "Secure SDLC",
+      "Jenkins",
+      "SonarQube",
+      "Qualys",
+      "Snyk",
+      "Mend",
     ],
   },
   {
-    title: "Tools & automation",
-    icon: "scan-line",
-    description: "Connect useful signals to actionable remediation.",
+    title: "Vulnerability management",
+    icon: "git-branch",
+    description: "Correlate findings with application behavior, prioritize by risk, and track remediation.",
     items: [
-      "Burp Suite",
+      "Risk-based prioritization",
+      "OWASP Top 10",
+      "Security automation",
       "Semgrep",
       "Checkmarx",
-      "Snyk",
-      "Jenkins",
-      "Qualys",
-      "SonarQube",
     ],
   },
   {
-    title: "Code & architecture",
-    icon: "code-xml",
-    description: "Read the implementation, not just the findings.",
+    title: "Security architecture",
+    icon: "layers",
+    description: "Review trust boundaries and identity controls across services, platforms, and deployment environments.",
     items: [
-      "Java",
-      "Spring",
-      "Python",
-      "Node.js",
-      "Bash / PowerShell",
+      "Defense-in-depth",
       "REST APIs",
-      "OAuth2",
+      "OAuth 2.0",
       "JWT",
       "PKI",
       "Docker",
       "Kubernetes",
       "AWS / Azure",
     ],
+  },
+  {
+    title: "Programming & automation",
+    icon: "code-xml",
+    description: "Read service implementations and build tooling that makes recurring security checks easier to run.",
+    items: ["Java", "Spring", "Python", "Node.js", "Bash", "PowerShell"],
   },
 ];
 
@@ -95,27 +114,28 @@ export const experience = [
     type: "Professional",
     current: true,
     intro:
-      "From hands-on assessments to how enterprise application security is governed, including which AI security tools are worth trusting.",
+      "Lead application security for business-critical web applications, APIs, and backend services, with responsibility for secure delivery, vulnerability governance, and AI security evaluation.",
     positions: [
       {
         title: "Vice President, Information Tech Lead Analyst",
         date: "May 2026 - Present",
         highlights: [
-          "Lead secure SDLC adoption and vulnerability governance for business-critical systems, so risk reduction is part of how software ships.",
-          "Set remediation priority with architects, product owners, and engineers so the highest-risk weaknesses in web applications, APIs, and backend services are fixed first.",
-          "Evaluate AI-driven code security tools against known vulnerabilities, judging detection accuracy, false positives, exploitability reasoning, and coverage before they are trusted.",
-          "Map AI findings to OWASP Top 10, API security risks, and CWE, so a tool suggestion is acted on only when it describes a real weakness.",
+          "Lead Secure SDLC adoption and vulnerability governance for business-critical systems.",
+          "Lead white-box assessments of web applications and microservice APIs, including security architecture reviews of trust boundaries and identity controls.",
+          "Prioritize remediation with architects, product owners, and engineers based on the technical and business impact of findings.",
+          "Evaluate AI-driven code security tools against known weaknesses for detection accuracy, false positives, coverage, and the quality of their risk reasoning.",
+          "Map confirmed findings to CWE, the OWASP Top 10, and API security risks to support consistent remediation decisions.",
         ],
       },
       {
         title: "Assistant Vice President, Information Tech Senior Analyst",
         date: "Feb 2023 - May 2026",
         highlights: [
-          "Reviewed Java/Spring services and APIs for authorization flaws, injection, deserialization, business logic issues, and misuse of security controls.",
-          "White-box tested web, mobile, and API services for SSRF, privilege escalation, authentication bypasses, and race conditions, and wrote the proof of concept that made each finding reproducible.",
-          "Correlated SAST and DAST results with the code path so engineers fixed exploitable issues instead of chasing scanner severity.",
-          "Led threat modeling and secure design reviews for applications, APIs, and authentication workflows before weak designs shipped.",
-          "Built SAGE and custom Burp tooling so a vulnerable pattern found once could be searched for again, instead of returning in the next review.",
+          "Reviewed Java and Spring services and APIs for authorization, injection, deserialization, and business-logic weaknesses.",
+          "Performed white-box penetration testing across web, mobile, and API surfaces, assessing access control, SSRF, and race conditions and documenting evidence developers could verify.",
+          "Correlated SAST and DAST results with source code and runtime behavior to prioritize confirmed vulnerabilities.",
+          "Led threat modeling and secure design reviews for applications, APIs, and authentication workflows.",
+          "Built SAGE and custom Burp Suite tooling to make recurring security checks repeatable.",
         ],
       },
     ],
@@ -143,39 +163,34 @@ export const experience = [
     location: "Burlington, MA",
     type: "Professional",
     intro:
-      "Product security for NetBrain's enterprise software: manual web and API assessments, security checks in the release path, and the Windows and Linux environments those tests ran on.",
+      "Assessed NetBrain’s enterprise software and integrated application security testing into Jenkins release pipelines.",
     areas: [
       {
         title: "Web and API assessments",
         highlights: [
-          "Tested web applications and APIs with Burp Suite and Postman, covering authentication, authorization, input validation, and business logic.",
-          "Ran those tests in isolated environments so a weakness could be reproduced without touching production.",
-          "Separated exploitable findings from scanner noise, then wrote the evidence, the impact, and the recommended fix.",
-          "Worked with developers while they investigated a finding and validated that the fix held.",
+          "Tested authentication, authorization, input validation, and business logic with Burp Suite and Postman in isolated environments.",
+          "Validated findings, documented evidence and remediation guidance, and partnered with developers to verify fixes.",
         ],
       },
       {
         title: "Security in the release path",
         highlights: [
-          "Built and maintained Jenkins pipelines for software builds and application security testing.",
-          "Brought SonarQube, Qualys, Snyk, and Mend into that path so static analysis, dynamic scanning, and dependency review happened before a release.",
-          "Configured Qualys DAST for standalone scans and for runs inside Jenkins.",
-          "Triaged results against the application itself, so priority went to exploitable issues and false positives were set aside.",
-          "Reviewed vulnerable third-party dependencies in Mend and recommended an upgrade or a compensating control.",
+          "Maintained Jenkins build and test pipelines with SonarQube, Qualys, Snyk, and Mend for SAST, DAST, and SCA.",
+          "Configured Qualys DAST for standalone and Jenkins runs, and validated results against application behavior.",
+          "Reviewed third-party dependencies in Mend and recommended upgrades or compensating controls.",
         ],
       },
       {
         title: "Test environments",
         highlights: [
-          "Provisioned Linux backend and Windows frontend virtual machines with Jenkins and PowerShell.",
-          "Maintained the VMware Horizon environments used for manual assessments and automated scans.",
-          "Configured reverse proxies and used mRemoteNG to reach those test systems.",
+          "Provisioned Linux backends and Windows frontends with Jenkins and PowerShell for repeatable testing.",
+          "Maintained VMware Horizon test environments and configured access through reverse proxies and mRemoteNG.",
         ],
       },
       {
         title: "Documentation",
         highlights: [
-          "Recorded findings, remediation guidance, security policies, and onboarding material in Confluence so the same assessment could be repeated.",
+          "Documented findings, remediation guidance, security procedures, and onboarding in Confluence.",
         ],
       },
     ],
@@ -203,12 +218,12 @@ export const experience = [
     year: "2022",
     location: "Boston, MA",
     type: "Research & teaching",
-    note: "Volunteer capstone project; unpaid, not employment.",
+    note: "Unpaid volunteer capstone for Northeastern University ITS.",
     intro:
-      "Open-source vulnerability discovery for university-managed web environments.",
+      "Built an open-source assessment framework for university-managed web environments as a volunteer capstone team member.",
     highlights: [
-      "Designed an automated framework to discover OWASP Top 10 application risks with open-source scanning tools and normalized results.",
-      "Automated live-host discovery across distributed subnets and integrated assessment outputs with centralized logging for risk analysis and remediation tracking.",
+      "Combined open-source assessment tools and normalized results to review OWASP Top 10 application risks.",
+      "Automated authorized host discovery and integrated findings with centralized logging for risk analysis and remediation tracking.",
     ],
     tags: ["Security research", "Vulnerability discovery", "Automation"],
     project: "scanner",
@@ -224,31 +239,30 @@ export const experience = [
     location: "Boston, MA",
     type: "Research & teaching",
     intro:
-      "Three teaching appointments connecting cybersecurity fundamentals to hands-on practice.",
+      "Supported three graduate cybersecurity courses through hands-on labs and mentorship.",
     positions: [
       {
         title: "CY 5001: Cybersecurity Technologies, Threats, and Defense",
         date: "Sep - Dec 2022",
         highlights: [
-          "Assisted Professor Sakib Miazi with teaching networks, operating systems, server architectures, and scripting for a class of 60+ students.",
-          "Mentored students in network security, system hardening, and threat identification.",
-          "Collaborated on labs covering virtualization, containerization, and cloud security fundamentals.",
+          "Assisted Professor Sakib Miazi in teaching networks, operating systems, server architectures, and scripting to a class of 60+ students.",
+          "Mentored students in network security, system hardening, and threat identification, and collaborated on labs for virtualization, containers, and cloud security.",
         ],
       },
       {
         title: "CY 5150: Network Security Practices",
         date: "Sep - Dec 2021",
         highlights: [
-          "Supported teaching on firewalls, VPNs, wireless security, malware, and Internet security principles.",
-          "Guided students through secure configurations, threat analysis, and defensive technologies in controlled labs.",
+          "Supported teaching on firewalls, VPNs, wireless security, malware, and Internet security.",
+          "Guided students through secure configuration and threat analysis in controlled labs.",
         ],
       },
       {
         title: "CY 5010: Cybersecurity Principles and Practices",
         date: "Jun - Aug 2021",
         highlights: [
-          "Taught and reinforced confidentiality, integrity, and availability through foundational cybersecurity coursework.",
-          "Guided lab work in security controls, risk management, and incident response; evaluated assignments against security practices and governance frameworks.",
+          "Helped teach confidentiality, integrity, and availability through foundational coursework.",
+          "Guided labs in security controls, risk management, and incident response, and evaluated assignments against security practices and governance frameworks.",
         ],
       },
     ],
@@ -270,7 +284,7 @@ export const experience = [
     location: "Thane, India",
     type: "Professional",
     intro:
-      "Establishing security foundations across early-stage cloud and on-premises infrastructure.",
+      "Supported cloud and on-premises infrastructure security for an early-stage company.",
     highlights: [
       "Supported Linux and Windows hardening, vulnerability scans, configuration reviews, and patch management.",
       "Helped manage user provisioning, access reviews, and least-privilege controls.",
@@ -289,7 +303,7 @@ export const experience = [
     location: "Thane, India",
     type: "Professional",
     intro:
-      "An early foundation in building the applications I would later help secure.",
+      "Built a full-stack web application with responsibility for its user and data workflows.",
     highlights: [
       "Developed a full-stack job portal with PHP and MySQL for searching, filtering, and applying to listings.",
       "Implemented authentication, session management, and CRUD operations for job postings.",
@@ -353,7 +367,6 @@ export const certifications = [
 export const projects = [
   {
     id: "sage",
-    number: "01",
     name: "SAGE",
     subtitle: "Security search automation",
     category: "Security engineering",
@@ -361,20 +374,18 @@ export const projects = [
     icon: "code-xml",
     theme: "mint",
     description:
-      "Finding vulnerable code patterns before they become recurring security issues.",
-    overview:
-      "A GitHub-based security search automation tool developed during my work at Citi. SAGE identifies vulnerable code patterns and recurring security anti-patterns across repositories to accelerate triage and support early remediation.",
-    points: [
-      "Turns a review idea, such as a missing authorization check or an unsafe deserialization sink, into a repeatable search across repositories.",
-      "Groups matches so the same weakness can be triaged once instead of repo by repo.",
-      "Gives reviewers a head start before that pattern shows up again in a penetration test.",
-    ],
+      "Make a finding from one secure code review useful across many repositories.",
+    problem:
+      "Recurring security weaknesses are easy to miss when reviewers assess each repository in isolation.",
+    approach:
+      "Built a GitHub-based tool that turns known vulnerable code patterns into repeatable searches and groups matching results for review.",
+    impact:
+      "Reviewers can triage related findings together and investigate recurring weaknesses earlier in the Secure SDLC.",
     tags: ["GitHub", "Code review", "Security automation"],
-    availability: "Professional work; source code is not published.",
+    availability: "Professional project with internal source code.",
   },
   {
     id: "scanner",
-    number: "02",
     name: "Open-source security scanner",
     subtitle: "Vulnerability discovery framework",
     category: "Security engineering",
@@ -383,20 +394,20 @@ export const projects = [
     theme: "blue",
     image: "scanner-report.png",
     report: "capstone-open-source-security-scanner.pdf",
+    reportTitle: "Open-Source Security Scanner",
+    reportAuthors: ["Kevin Dsouza", "Rohan Tergaonkar", "Hemal Maniar", "Tejas Kulkarni"],
     description:
-      "One pipeline. Multiple scanners. A clearer view of application risk.",
-    overview:
-      "An open-source scanning framework built for Northeastern University ITS as a volunteer capstone. Jenkins orchestrates containerized tools and Python normalizes JSON/XML reports into unified summaries.",
-    points: [
-      "Integrates OWASP ZAP, Nikto, and testssl.sh for application, server, and TLS assessment.",
-      "Orchestrates scoped scanning jobs with Jenkins and Docker.",
-      "Normalizes tool output to support risk analysis and remediation tracking.",
-    ],
+      "Combine application, server, and TLS assessment results for university security teams.",
+    problem:
+      "Independent open-source tools report web, server, and TLS findings in different formats, which complicates review.",
+    approach:
+      "Built a framework with the Northeastern University ITS volunteer capstone team. Jenkins orchestrates scoped Docker jobs for OWASP ZAP, Nikto, and testssl.sh. Python normalizes their JSON and XML output.",
+    impact:
+      "Unified reports and centralized logging support risk analysis and remediation tracking across university-managed web environments.",
     tags: ["Python", "Jenkins", "OWASP ZAP", "Docker", "Nikto", "testssl.sh"],
   },
   {
     id: "security-pipelines",
-    number: "03",
     name: "Security in the pipeline",
     subtitle: "Continuous security validation",
     category: "Security engineering",
@@ -404,41 +415,37 @@ export const projects = [
     icon: "workflow",
     theme: "blue",
     description:
-      "Connecting application releases to repeatable security checks.",
-    overview:
-      "Jenkins pipelines integrating static, dynamic, and software composition analysis into application releases, alongside repeatable Linux and Windows security test environments.",
-    points: [
-      "Runs SAST, DAST, and SCA in the Jenkins release path, including Qualys scans against the deployed application.",
-      "Rebuilds the same Linux and Windows test beds with Jenkins and PowerShell so a finding can be rechecked on the next build.",
-      "Attaches scanner output to the release and leaves the severity call with the engineer, not the tool.",
-    ],
-    tags: ["Jenkins", "Qualys", "Snyk", "Mend", "PowerShell"],
-    availability: "Professional work; source code is not published.",
+      "Integrate static, dynamic, and dependency checks into the release process.",
+    problem:
+      "Security checks and test environments need to be repeatable across application builds.",
+    approach:
+      "Integrated SAST, DAST, and SCA into Jenkins and provisioned Windows and Linux test environments with Jenkins and PowerShell.",
+    impact:
+      "Engineers can review evidence alongside the release, prioritize findings, and retest fixes in a consistent environment.",
+    tags: ["Jenkins", "SonarQube", "Qualys", "Snyk", "Mend", "PowerShell"],
+    availability: "Professional project with internal source code.",
   },
   {
     id: "burp-tooling",
-    number: "04",
     name: "Burp Suite custom tooling",
     subtitle: "Assessment workflow automation",
     category: "Security engineering",
     context: "Built at Citi",
-    icon: "fingerprint",
+    icon: "scan-line",
     theme: "mint",
     description:
-      "Less repetitive testing. More time for the hard-to-find vulnerabilities.",
-    overview:
-      "Custom Burp Suite tooling and workflows developed to automate repetitive testing patterns and accelerate vulnerability discovery during application security assessments.",
-    points: [
-      "Replays authenticated API sequences so object-level authorization can be checked without rebuilding each request.",
-      "Keeps manual testing on the behavior scanners miss: session handling, business logic, and multi-step workflows.",
-      "Feeds what the proxy shows back into white-box review of the same endpoint.",
-    ],
+      "Automate repeatable assessment steps so manual review can focus on application behavior.",
+    problem:
+      "Repeated setup for multi-step API workflows slows down hands-on authorization and business-logic review.",
+    approach:
+      "Built custom Burp Suite tooling and reusable assessment workflows, then correlated observed behavior with white-box code review.",
+    impact:
+      "Reviewers can spend more of an assessment on session handling, access control, and complex workflows.",
     tags: ["Burp Suite", "API security", "Penetration testing"],
-    availability: "Professional work; source code is not published.",
+    availability: "Professional project with internal source code.",
   },
   {
     id: "covert-channel",
-    number: "05",
     name: "TCP covert channel",
     subtitle: "Network security research",
     category: "Research",
@@ -447,20 +454,20 @@ export const projects = [
     theme: "rose",
     image: "covert-report.png",
     report: "covert-network-channel-report.pdf",
+    reportTitle: "Covert Network Channel",
+    reportAuthors: ["Hemal Maniar", "Kevin Dsouza", "Prateek Pradhan"],
     description:
-      "Understanding covert communication to better recognize its traces.",
-    overview:
-      "A research implementation exploring covert communication through TCP source-port fields and its visibility to network monitoring tools. The report examines the channel, traffic observations, and defensive mitigations.",
-    points: [
-      "Built a client-server channel with encoded, encrypted payloads and integrity checking.",
-      "Analyzed packet captures with Wireshark and evaluated detection using Snort.",
-      "Documented packet normalization and protocol anomaly detection as defensive strategies.",
-    ],
-    tags: ["Python / Scapy", "TCP/IP", "Wireshark", "Snort", "AES"],
+      "Study what network monitoring can observe when traffic carries covert communication.",
+    problem:
+      "Covert communication can blend into ordinary protocol traffic and be difficult for defenders to recognize.",
+    approach:
+      "Studied a TCP covert channel in an academic environment and evaluated its visibility in Wireshark captures and Snort alerts.",
+    impact:
+      "The report describes what packet inspection and rule-based monitoring can reveal about suspicious traffic.",
+    tags: ["Python / Scapy", "TCP/IP", "Wireshark", "Snort", "RSA"],
   },
   {
     id: "wireless",
-    number: "06",
     name: "802.11 deauthentication",
     subtitle: "Wireless security research",
     category: "Research",
@@ -469,20 +476,20 @@ export const projects = [
     theme: "amber",
     image: "wireless-report.png",
     report: "deauthentication-attack-research-paper.pdf",
+    reportTitle: "Deauthentication Attack in IEEE 802.11 Networks",
+    reportAuthors: ["Kevin Dsouza", "Disha Hemant Sanil", "Kuljeet Singh Bhengura", "Prasad J Padalkar"],
     description:
-      "Examining the trust assumptions behind wireless management frames.",
-    overview:
-      "An academic investigation into unauthenticated 802.11 management frames and their availability risks. The study uses an ESP8266-based test setup and considers Protected Management Frames as a mitigation.",
-    points: [
-      "Studied spoofed deauthentication frames and their effect on wireless availability.",
-      "Examined beacon spoofing and probe-request floods in a research setup.",
-      "Analyzed 802.11w Protected Management Frames as a security control.",
-    ],
+      "Examine how unauthenticated management frames affect wireless availability.",
+    problem:
+      "Unprotected 802.11 management frames can leave wireless connections vulnerable to disruption.",
+    approach:
+      "Examined management-frame trust and wireless availability in an ESP8266-based research setup.",
+    impact:
+      "The paper explains the availability risk and evaluates 802.11w Protected Management Frames as a mitigation.",
     tags: ["IEEE 802.11", "ESP8266", "C++", "Wireless security"],
   },
   {
     id: "job-portal",
-    number: "Earlier",
     earlier: true,
     name: "Full-stack job portal",
     subtitle: "Web application development",
@@ -491,16 +498,15 @@ export const projects = [
     icon: "layers",
     theme: "rose",
     description:
-      "Building an end-to-end application, from listings to authentication.",
-    overview:
-      "A PHP and MySQL job portal developed during my internship at Tata Consultancy Services. The application supports job discovery and applications through a dynamic interface.",
-    points: [
-      "Built job search, filtering, and application flows.",
-      "Implemented user authentication and session management.",
-      "Created CRUD operations for job postings backed by MySQL.",
-    ],
+      "A PHP and MySQL application for job discovery, applications, and listing management.",
+    problem:
+      "The application needed to serve both job seekers and the people maintaining listings.",
+    approach:
+      "Built the workflows in PHP and MySQL, including authentication, session management, and CRUD operations for job postings.",
+    impact:
+      "The portal supported complete user journeys from discovering a listing to submitting an application.",
     tags: ["PHP", "MySQL", "Full-stack development"],
-    availability: "Internship project; source code is not published.",
+    availability: "Internship project with private source code.",
   },
 ];
 
