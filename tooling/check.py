@@ -206,7 +206,10 @@ def check_metadata(name, page):
             assert ('a', relative_url) in page.refs, f'{name}: structured report missing from visible links'
 
 
-pages = {path.name: Page(path) for path in ROOT.glob('*.html')}
+verification = 'google6a3f517e961ec9d9.html'
+assert (ROOT / verification).read_bytes() == (REPO / verification).read_bytes()
+assert (ROOT / verification).read_text(encoding='utf8').strip() == f'google-site-verification: {verification}'
+pages = {path.name: Page(path) for path in ROOT.glob('*.html') if path.name != verification}
 assert pages.keys() == CANONICAL_PATHS.keys() | {'404.html'}, 'Missing or unexpected generated HTML routes'
 assert len({page.title for page in pages.values()}) == len(pages), 'Duplicate page titles'
 assert len({page.meta.get('description') for page in pages.values()}) == len(pages), 'Duplicate descriptions'

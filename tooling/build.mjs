@@ -49,3 +49,5 @@ for (const [filename, contents] of [
 await cp(path.join(root, "assets"), path.join(dist, "assets"), { recursive: true });
 await writeFile(path.join(dist, ".nojekyll"), "");
 console.log(`Built ${pages.length} pages and local assets. Output: dist/`);
+
+await cp(path.join(root, "google6a3f517e961ec9d9.html"), path.join(dist, "google6a3f517e961ec9d9.html"));
