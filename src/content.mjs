@@ -343,12 +343,14 @@ export const certifications = [
     name: "GIAC Certified Web Application Defender",
     date: "August 2025",
     expired: false,
+    url: "https://www.credly.com/badges/cceae2ae-df07-4df8-a259-3a5f69b6572d",
   },
   {
     code: "GWAPT",
     name: "GIAC Web Application Penetration Tester",
     date: "November 2023",
     expired: false,
+    url: "https://www.credly.com/badges/86eb8a72-6c40-46fa-82e5-f695f7a37981",
   },
   {
     code: "Security+",
