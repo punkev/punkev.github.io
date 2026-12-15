@@ -1,0 +1,63 @@
+.career-section { display: grid; grid-template-columns: minmax(13.5rem, .36fr) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.4rem); align-items: start; }
+.career-selector { padding: 1rem 0; }
+.career-label { margin: 0 0 .55rem 1rem; }
+.role-tabs { position: relative; display: grid; gap: .28rem; }
+.role-tabs::before { content: ""; position: absolute; top: 1.25rem; bottom: 1.75rem; left: 1.15rem; width: 1px; background: var(--line-strong); }
+.role-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: .95rem minmax(0, 1fr) auto;
+  gap: .6rem;
+  align-items: center;
+  padding: .6rem .7rem;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+}
+
+.role-tab:hover, .role-tab[aria-selected="true"] { border-color: var(--line-strong); background: var(--surface-raised); }
+.timeline-node { z-index: 1; justify-self: center; width: .56rem; height: .56rem; border: 1px solid var(--meta); border-radius: 50%; background: var(--canvas); }
+.role-tab[aria-selected="true"] .timeline-node { border-color: var(--mint); background: var(--mint); box-shadow: 0 0 0 .22rem #20382f; }
+.role-tab-copy { display: grid; line-height: 1.36; }
+.role-tab-copy small, .role-tab-copy > span { color: var(--muted); font-size: .8125rem; }
+.role-tab-copy strong { padding-block: .15rem; }
+.role-tab > .icon { color: var(--cyan); }
+
+.role-panel { position: relative; margin-bottom: .9rem; padding: clamp(1.05rem, 3.5vw, 2.5rem); }
+.role-anchor { position: absolute; top: 0; width: 1px; height: 1px; }
+.role-header { margin-bottom: 1.1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.role-topline, .role-metadata { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .85rem; }
+.current-badge { padding: .1rem .5rem; border: 1px solid #3b654f; border-radius: 2rem; color: var(--mint); font-size: .8rem; }
+.role-header h2 { margin-top: .6rem; font-size: clamp(1.6rem, 4vw, 2.7rem); }
+.role-level { color: var(--muted); }
+.role-metadata { margin-top: .6rem; padding: 0; color: var(--muted); font-size: .875rem; list-style: none; }
+.role-metadata li { display: flex; align-items: center; gap: .3rem; }
+.role-metadata .icon { width: .9rem; height: .9rem; color: var(--cyan); }
+.role-intro { margin-bottom: 1.1rem; font-size: 1.08rem; }
+.role-note { margin-bottom: .9rem; color: var(--cyan); }
+.role-positions { display: grid; gap: 1.25rem; }
+.role-position + .role-position { padding-top: 1rem; border-top: 1px solid var(--line); }
+.role-position-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; flex-wrap: wrap; }
+.role-position-heading h3 { font-size: 1.12rem; }
+.role-position-heading p { color: var(--muted); font-size: .875rem; }
+.contribution-list { display: grid; gap: .55rem; margin: .65rem 0; padding: 0; list-style: none; }
+.contribution-list li { display: flex; gap: .65rem; color: var(--muted); }
+.contribution-list .icon { width: .95rem; height: .95rem; margin-top: .35rem; color: var(--mint); }
+.role-links { margin-top: 1.1rem; border-top: 1px solid var(--line); padding-top: .85rem; }
+.role-links h3 { font-size: 1rem; }
+.js .career-pagination { display: flex; align-items: center; justify-content: flex-end; gap: .65rem; color: var(--muted); }
+.career-footnote { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; padding-block: 1.4rem clamp(3rem, 5vw, 5rem); }
+
+@media (max-width: 51rem) {
+  .career-section { grid-template-columns: minmax(11rem, .36fr) minmax(0, 1fr); }
+}
+
+@media (max-width: 41rem) {
+  .career-section { grid-template-columns: minmax(0, 1fr); }
+  .career-selector { padding-block: 0; min-width: 0; }
+  .career-label { margin: 0 0 .35rem; }
+  .js .role-tabs { display: flex; overflow-x: auto; overscroll-behavior-inline: contain; padding: .35rem; }
+  .js .role-tabs::before { display: none; }
+  .js .role-tab { min-width: 10rem; flex: 0 0 44%; grid-template-columns: .85rem minmax(0, 1fr); border-color: var(--line); background: var(--surface); }
+  .js .role-tab[aria-selected="true"] { border-color: var(--mint); background: var(--surface-raised); }
+  .js .role-tab > .icon { display: none; }
+}

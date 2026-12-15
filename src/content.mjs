@@ -1,6 +1,7 @@
 export const profile = {
   name: "Kevin Dsouza",
-  headline: "Application Security Engineer",
+  headline: "Senior Application Security Engineer",
+  publicationName: "Kevin Shaun Dsouza",
   location: "South Florida, USA",
   email: "kevin.dsouza.cyber@gmail.com",
   github: "https://github.com/punkev",
@@ -9,7 +10,7 @@ export const profile = {
   experienceYears: "5+",
   focus: ["Secure code review", "API security", "AI security"],
   summary:
-    "As a Vice President at Citibank, I lead secure software delivery and vulnerability governance. My work spans penetration testing, secure code review, and API security.",
+    "As a Vice President at Citibank, I lead secure software delivery and vulnerability governance. I use secure code review and API penetration testing to help engineers prioritize fixes.",
 };
 
 export const aboutCopy = [
@@ -19,13 +20,13 @@ export const aboutCopy = [
 ];
 
 export const careerFocus =
-  "I’m interested in Senior Application Security Engineer, Product Security Engineer, and Offensive Security Engineer roles that combine hands-on assessment with responsibility for driving fixes.";
+  "I’m interested in Senior Application Security Engineer and Senior Product Security Engineer roles where I can work with developers from design review through remediation. I also consider Offensive Security Engineer roles focused on applications.";
 
 export const skills = [
   {
     title: "AppSec & product security",
     icon: "shield-check",
-    description: "Find weaknesses in the design and implementation of applications and APIs.",
+    description: "I use threat modeling, secure code review, and penetration testing to evaluate web application security and API access controls.",
     items: [
       "Threat modeling",
       "Secure code review",
@@ -39,7 +40,7 @@ export const skills = [
   {
     title: "AI & LLM security",
     icon: "scan-line",
-    description: "Evaluate AI-assisted code security and assess how LLM applications handle untrusted inputs.",
+    description: "I evaluate AI code review tools against known weaknesses, checking for missed issues and false positives. In LLM security, I focus on how applications handle untrusted input.",
     items: [
       "AI code-security evaluation",
       "LLM application security",
@@ -51,7 +52,7 @@ export const skills = [
   {
     title: "DevSecOps & secure delivery",
     icon: "workflow",
-    description: "Integrate security checks into builds and releases so teams can validate fixes as software changes.",
+    description: "At NetBrain, I integrated static testing (SAST), dynamic testing (DAST), and software composition analysis (SCA) into Jenkins release pipelines.",
     items: [
       "Secure SDLC",
       "CI/CD security",
@@ -376,7 +377,7 @@ export const projects = [
     icon: "code-xml",
     theme: "mint",
     description:
-      "Make a finding from one secure code review useful across many repositories.",
+      "SAGE groups code patterns across GitHub repositories so reviewers can follow up on a weakness found in one service.",
     problem:
       "Recurring security weaknesses are easy to miss when reviewers assess each repository in isolation.",
     approach:
@@ -396,10 +397,11 @@ export const projects = [
     theme: "blue",
     image: "scanner-report.png",
     report: "capstone-open-source-security-scanner.pdf",
+    reportLabel: "Capstone presentation",
     reportTitle: "Open-Source Security Scanner",
     reportAuthors: ["Kevin Dsouza", "Rohan Tergaonkar", "Hemal Maniar", "Tejas Kulkarni"],
     description:
-      "Combine application, server, and TLS assessment results for university security teams.",
+      "Our Northeastern capstone team combined web, server, and TLS findings into one report for university security reviewers.",
     problem:
       "Independent open-source tools report web, server, and TLS findings in different formats, which complicates review.",
     approach:
@@ -417,7 +419,7 @@ export const projects = [
     icon: "workflow",
     theme: "blue",
     description:
-      "Integrate static, dynamic, and dependency checks into the release process.",
+      "I integrated SAST, DAST, and SCA into Jenkins so engineers could review findings alongside each release.",
     problem:
       "Security checks and test environments need to be repeatable across application builds.",
     approach:
@@ -456,10 +458,11 @@ export const projects = [
     theme: "rose",
     image: "covert-report.png",
     report: "covert-network-channel-report.pdf",
+    reportLabel: "TCP research report",
     reportTitle: "Covert Network Channel",
     reportAuthors: ["Hemal Maniar", "Kevin Dsouza", "Prateek Pradhan"],
     description:
-      "Study what network monitoring can observe when traffic carries covert communication.",
+      "We compared packet captures and Snort alerts to study what defenders could observe in TCP traffic.",
     problem:
       "Covert communication can blend into ordinary protocol traffic and be difficult for defenders to recognize.",
     approach:
@@ -478,10 +481,11 @@ export const projects = [
     theme: "amber",
     image: "wireless-report.png",
     report: "deauthentication-attack-research-paper.pdf",
+    reportLabel: "Wireless research paper",
     reportTitle: "Deauthentication Attack in IEEE 802.11 Networks",
-    reportAuthors: ["Kevin Dsouza", "Disha Hemant Sanil", "Kuljeet Singh Bhengura", "Prasad J Padalkar"],
+    reportAuthors: [profile.publicationName, "Prasad J Padalkar", "Disha Hemant Sanil", "Kuljeet Singh Bhengura"],
     description:
-      "Examine how unauthenticated management frames affect wireless availability.",
+      "We studied wireless availability and the role of 802.11w Protected Management Frames in protecting connections.",
     problem:
       "Unprotected 802.11 management frames can leave wireless connections vulnerable to disruption.",
     approach:
@@ -511,5 +515,36 @@ export const projects = [
     availability: "Internship project with private source code.",
   },
 ];
+
+// Editorial summary of the public capstone slides. Keep the original team credit.
+export const capstone = {
+  page: "scanner-research.html",
+  project: projects.find(({ id }) => id === "scanner"),
+  title: "One report for three security scanners",
+  summary: "Our Northeastern University team used Jenkins and Python to combine OWASP ZAP, Nikto, and testssl.sh results in a single workbook.",
+  sections: [
+    {
+      heading: "What the university needed",
+      paragraphs: [
+        "Northeastern University’s Information Technology Services team wanted an open-source alternative to proprietary assessment software. It needed to fit the university’s reporting process and accommodate more systems without adding per-system licensing costs.",
+        "Our volunteer capstone team had a reporting problem to solve. An application issue, a web server configuration finding, and a TLS observation could all concern the same service. Each tool described its part of the picture differently.",
+      ],
+    },
+    {
+      heading: "How the reports came together",
+      paragraphs: [
+        "OWASP ZAP covered web application behavior, Nikto covered the web server, and testssl.sh covered TLS. Jenkins kept the results from each build together. That gave reviewers a way to trace a summary back to the original output.",
+        "Python extracted the reporting fields from the JSON logs, converted the data through YAML, and produced an Excel workbook. A reviewer could share the workbook with a service owner while keeping the raw logs available for follow-up questions.",
+      ],
+    },
+    {
+      heading: "What a reviewer still has to decide",
+      paragraphs: [
+        "A row in a workbook is a lead. For example, a TLS configuration finding and an application finding on the same host may belong to different teams. A reviewer still needs to establish which component is responsible, whether the issue affects users, and what evidence would confirm a fix.",
+        "The project delivered a configured pipeline and documentation. The presentation lists deployment beyond the sandbox, Microsoft Sentinel integration, and latency monitoring as future work. It provides no production coverage or remediation figures.",
+      ],
+    },
+  ],
+};
 
 export const posts = [];

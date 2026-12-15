@@ -18,6 +18,7 @@ CANONICAL_PATHS = {
     'experience.html': '/experience.html',
     'projects.html': '/projects.html',
     'blogs.html': '/blogs.html',
+    'scanner-research.html': '/scanner-research.html',
     'background.html': '/experience.html',
 }
 ROLE_IDS = ('citi', 'netbrain', 'neu-research', 'neu-ta', 'scoutflo', 'tcs')
@@ -33,6 +34,8 @@ class Page(HTMLParser):
         self.id_refs = set()
         self.refs = []
         self.headings = 0
+        self.last_level = 0
+        self.visible_text = []
         self.main = 0
         self.current_nav = 0
         self.tabs = []
@@ -55,6 +58,10 @@ class Page(HTMLParser):
             self.id_refs.update(attrs.get(attribute, '').split())
         assert all(not name.startswith('on') for name in attrs), f'{filename}: inline event handler'
 
+        if re.fullmatch('h[1-6]', tag):
+            level = int(tag[1])
+            assert level <= self.last_level + 1, f'{filename}: skipped heading level at {tag}'
+            self.last_level = level
         self.headings += tag == 'h1'
         self.main += tag == 'main'
         self.current_nav += attrs.get('aria-current') == 'page'
@@ -92,6 +99,8 @@ class Page(HTMLParser):
             self.in_schema = False
 
     def handle_data(self, data):
+        if not self.in_schema and not self.in_title:
+            self.visible_text.append(data.strip())
         if self.in_title:
             self.title += data
         if self.in_schema:
@@ -145,22 +154,54 @@ def check_metadata(name, page):
     schema = page.schema[0]
     assert schema['@context'] == 'https://schema.org', f'{name}: invalid schema context'
     graph = {entry['@type']: entry for entry in schema['@graph']}
-    if name == 'index.html':
-        assert {'Person', 'ProfilePage', 'WebSite'} <= graph.keys(), f'{name}: missing profile schema'
-        assert graph['Person']['name'] == 'Kevin Dsouza', f'{name}: incorrect Person name'
-        assert graph['ProfilePage']['mainEntity']['@id'] == graph['Person']['@id'], f'{name}: missing profile subject'
-    else:
+    assert graph['Person']['name'] == 'Kevin Dsouza' and graph['Person']['url'] == SITE + '/'
+    person_id = SITE + '/#kevin-dsouza'
+    assert graph['Person']['@id'] == graph['WebSite']['publisher']['@id'] == person_id
+    assert graph['WebSite']['url'] == SITE + '/'
+    entity = schema['@graph'][0]
+    assert entity['url'] == expected_url and entity['isPartOf']['@id'] == graph['WebSite']['@id']
+    assert page.title == page.meta['og:title'] == page.meta['twitter:title'] == entity['name']
+    assert page.meta['description'] == page.meta['og:description'] == page.meta['twitter:description'] == entity['description']
+    if name in ('index.html', 'about.html'):
+        assert entity['@type'] == ('ProfilePage' if name == 'index.html' else 'AboutPage')
+        assert entity['mainEntity']['@id'] == person_id
+        person = graph['Person']
+        for profile in person['sameAs']:
+            assert ('a', profile) in page.refs, f'{name}: profile missing from HTML'
+        badges = [c for c in person['hasCredential'] if c['credentialCategory'] == 'Certification']
+        assert len(badges) == 3 and {c['alternateName'] for c in badges} == {'GAIPS', 'GWAPT', 'GWEB'}
+        for badge in badges:
+            assert badge['@type'] == 'EducationalOccupationalCredential'
+            assert ('a', badge['url']) in page.refs and badge['alternateName'] in page.visible_text
+            assert badge['url'].startswith('https://www.credly.com/badges/')
+        if name == 'about.html':
+            assert len(person['alumniOf']) == 2
+            assert all(c['name'] in page.visible_text for c in person['hasCredential'])
+    if name != 'index.html':
         breadcrumbs = graph['BreadcrumbList']['itemListElement']
-        assert [item['item'] for item in breadcrumbs] == [SITE + '/', expected_url], f'{name}: incorrect breadcrumbs'
+        trail = [SITE + '/'] + ([SITE + '/blogs.html'] if name == 'scanner-research.html' else []) + [expected_url]
+        assert [item['item'] for item in breadcrumbs] == trail, f'{name}: incorrect breadcrumbs'
+        assert [item['position'] for item in breadcrumbs] == list(range(1, len(trail) + 1))
+    if name == 'projects.html':
+        entries = entity['mainEntity']['itemListElement']
+        assert {item['url'] for item in entries} == {expected_url + '#' + key for key in PROJECT_IDS}
+    if name == 'scanner-research.html':
+        article = graph['Article']
+        assert article['headline'] in page.visible_text and article['author']['@id'] == person_id
+        assert article['mainEntityOfPage']['@id'] == entity['@id']
+        assert article['@id'] == entity['mainEntity']['@id'] == expected_url + '#article'
+        assert article['isBasedOn']['@type'] == 'Report'
+        assert ('a', urlsplit(article['isBasedOn']['url']).path.lstrip('/')) in page.refs
     if name == 'blogs.html':
         reports = [entry for entry in schema['@graph'] if entry['@type'] == 'Report']
         report_ids = {report['@id'] for report in reports}
         assert len(reports) == len(report_ids) == 3, f'{name}: missing report metadata'
-        assert report_ids == {part['@id'] for part in graph['CollectionPage']['hasPart']}, f'{name}: invalid report references'
+        assert report_ids | {SITE + '/scanner-research.html#article'} == {part['@id'] for part in graph['CollectionPage']['hasPart']}, f'{name}: invalid report references'
         for report in reports:
             pdf = local_target(report['url'], page.path)
             assert report['url'] == report['@id'] and pdf.suffix == '.pdf' and report.get('headline'), f'{name}: invalid report document'
-            assert any(author['name'] == 'Kevin Dsouza' for author in report['author']), f'{name}: missing report credit'
+            assert any(author.get('@id') == person_id for author in report['author']), f'{name}: missing report credit'
+            assert ', '.join(a['name'] for a in report['author']) in page.visible_text
             relative_url = urlsplit(report['url']).path.lstrip('/')
             assert ('a', relative_url) in page.refs, f'{name}: structured report missing from visible links'
 
@@ -184,11 +225,14 @@ for name, page in pages.items():
             if parsed.netloc != urlsplit(SITE).netloc:
                 assert tag == 'a', f'{name}: external asset request {ref}'
                 continue
+        if tag == 'a':
+            assert parsed.path not in ('index.html', '/index.html', 'background.html', '/background.html'), f'{name}: alias in navigation'
         target = local_target(ref, page.path)
         if parsed.fragment and target.suffix == '.html':
             assert unquote(parsed.fragment) in pages[target.name].ids, f'{name}: missing anchor: {ref}'
         checked += 1
 
+    assert (('link', 'assets/css/career.css') in page.refs) == (name in ('experience.html', 'background.html'))
     if name in ('experience.html', 'background.html'):
         assert tuple(tab['data-role'] for tab in page.tabs) == ROLE_IDS, f'{name}: missing experience roles'
         assert len(page.panels) == len(ROLE_IDS), f'{name}: missing experience panels'
@@ -200,19 +244,41 @@ for name, page in pages.items():
 assert PROJECT_IDS <= pages['projects.html'].ids, 'Missing project deep links'
 assert 'skills' in pages['about.html'].ids, 'Missing skills deep link'
 
-stylesheet = ROOT / 'assets/css/site.css'
-for ref in re.findall(r'url\([\'\"]?([^\)\'\"]+)', stylesheet.read_text(encoding='utf-8')):
-    assert not urlsplit(ref).scheme and not urlsplit(ref).netloc, f'External CSS asset: {ref}'
-    local_target(ref, stylesheet)
+for stylesheet in (ROOT / 'assets/css').glob('*.css'):
+    for ref in re.findall(r'url\([\'\"]?([^\)\'\"]+)', stylesheet.read_text(encoding='utf-8')):
+        assert not urlsplit(ref).scheme and not urlsplit(ref).netloc, f'External CSS asset: {ref}'
+        local_target(ref, stylesheet)
 
 sitemap = ROOT / 'sitemap.xml'
 urls = [node.text for node in ElementTree.parse(sitemap).findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
 assert sorted(urls) == sorted(page.canonical[0] for name, page in pages.items() if name not in ('404.html', 'background.html')), 'Sitemap must list exactly the indexable canonical URLs'
-assert f'Sitemap: {SITE}/sitemap.xml' in (ROOT / 'robots.txt').read_text(encoding='utf-8'), 'Missing sitemap discovery in robots.txt'
+robots = (ROOT / 'robots.txt').read_text(encoding='utf-8')
+assert f'Sitemap: {SITE}/sitemap.xml' in robots and 'User-agent: *' in robots and 'Allow: /' in robots
+assert not re.search(r'^Disallow:\s*/', robots, re.M | re.I), 'Unexpected crawler restriction'
+
+# Follow links in the initial HTML only. Sitemap entries alone cannot rescue an orphan.
+found = set()
+pending = ['index.html']
+while pending:
+    name = pending.pop()
+    if name in found:
+        continue
+    found.add(name)
+    for tag, ref in pages[name].refs:
+        parsed = urlsplit(ref)
+        if tag == 'a' and not parsed.scheme and parsed.path:
+            target = local_target(ref, pages[name].path)
+            if target.suffix == '.html':
+                pending.append(target.name)
+expected = {n for n in CANONICAL_PATHS if n != 'background.html'}
+assert found == expected, f'Unexpected or orphaned pages: {found ^ expected}'
 for name in ('sitemap.xml', 'robots.txt'):
     assert (ROOT / name).read_bytes() == (REPO / name).read_bytes(), f'{name}: root and dist differ'
-assert not list(ROOT.rglob(NOTES)), 'Internal notes leaked into generated output'
-assert NOTES in (REPO / '_config.yml').read_text(encoding='utf-8'), 'Internal notes must be excluded from Jekyll'
+config = (REPO / '_config.yml').read_text(encoding='utf-8')
+for internal in (NOTES, 'SEO_AUDIT_REPORT.md', 'SEO_KEYWORD_STRATEGY.md', 'SEO_GROWTH_ROADMAP.md'):
+    assert not list(ROOT.rglob(internal)), f'{internal} leaked into generated output'
+    assert internal in config, f'{internal} must be excluded from Jekyll'
 
+print(f'PASS: {len(found)} canonical pages reachable from home, verified credential links, authors, and heading hierarchy.')
 print(f'PASS: {len(pages)} pages, {checked} local links and assets, document landmarks, anchors, and 6 career panels.')
 print('PASS: unique metadata, canonicals, schema graphs, social image, sitemap, robots, and deployment parity.')

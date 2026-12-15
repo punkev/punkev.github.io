@@ -38,6 +38,9 @@ exclude: [
    node_modules,
    dist,
    package.json,
+   SEO_AUDIT_REPORT.md,
+   SEO_KEYWORD_STRATEGY.md,
+   SEO_GROWTH_ROADMAP.md,
    NetBrain_Technologies_Detailed_Experience.md,
    .openai,
    .preview

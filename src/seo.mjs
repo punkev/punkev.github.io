@@ -1,9 +1,16 @@
-import { experience, profile, projects } from "./content.mjs";
+import { capstone, certifications, education, experience, profile, projects } from "./content.mjs";
 
 const siteUrl = "https://punkev.github.io/";
-const siteName = "Kevin Dsouza | Security Portfolio";
-const personId = `${siteUrl}#kevin-dsouza`;
-const websiteId = `${siteUrl}#website`;
+const siteName = profile.name;
+const personRef = { "@id": siteUrl + "#kevin-dsouza" };
+const website = {
+  "@type": "WebSite", "@id": siteUrl + "#website", url: siteUrl,
+  name: siteName, inLanguage: "en", publisher: personRef,
+};
+
+// Only public meta tag values from the verified property owner belong here.
+export const verification = { google: "", bing: "" };
+
 const image = {
   url: new URL("assets/images/social-preview.png", siteUrl).href,
   width: 1200,
@@ -13,30 +20,37 @@ const image = {
 
 const pages = {
   "index.html": {
-    title: "Kevin Dsouza | Application Security Engineer",
-    description: "Kevin Dsouza is a Citibank VP working in enterprise application security, secure code review, API security, and security automation. Explore his work and research.",
+    title: `${profile.name} | ${profile.headline}`,
+    description: "Kevin Dsouza is a senior application security engineer and Citibank VP in South Florida. Explore his API security work, GIAC credentials, and research.",
+    type: "ProfilePage",
   },
   "about.html": {
     title: "Kevin Dsouza | Cybersecurity Skills & GIAC Certifications",
     label: "About",
-    description: "Explore Kevin Dsouza’s cybersecurity expertise across application and product security, threat modeling, penetration testing, DevSecOps, and GIAC credentials.",
+    description: "Verify Kevin Dsouza’s GAIPS, GWEB, and GWAPT credentials and explore his product security, threat modeling, DevSecOps, and LLM security experience.",
+    type: "AboutPage",
   },
   "experience.html": {
-    title: "Application Security Experience | Kevin Dsouza",
+    title: "Application Security at Citi & NetBrain | Kevin Dsouza",
     label: "Experience",
-    description: "Follow Kevin Dsouza’s application security career, including Citibank VP and AVP roles in secure SDLC, vulnerability management, and AI security evaluation.",
+    description: "From NetBrain to Citibank VP, Kevin Dsouza’s work spans secure code review, API penetration testing, threat modeling, and AI security evaluation.",
   },
   "projects.html": {
-    title: "Security Engineering Projects & Research | Kevin Dsouza",
+    title: "Security Automation & DevSecOps Projects | Kevin Dsouza",
     label: "Projects & research",
     type: "CollectionPage",
-    description: "Review Kevin Dsouza’s work in security automation, SAST and SCA pipelines, open-source security scanning, and network and wireless security research.",
+    description: "Explore SAGE, Jenkins pipelines for SAST, DAST, and SCA, and Kevin Dsouza’s security engineering case studies across Citi, NetBrain, and Northeastern.",
   },
   "blogs.html": {
-    title: "Application Security Writing & Reports | Kevin Dsouza",
+    title: "Cybersecurity Research & Technical Reports | Kevin Dsouza",
     label: "Writing",
     type: "CollectionPage",
-    description: "Read Kevin Dsouza’s technical reports on open-source vulnerability discovery, network monitoring, and wireless security controls.",
+    description: "Read three reports co-authored by Kevin Dsouza on open-source security scanning, TCP traffic analysis, and IEEE 802.11 wireless security.",
+  },
+  [capstone.page]: {
+    title: "Security Scanner Reporting with Jenkins | Kevin Dsouza",
+    label: "Security scanner reporting",
+    description: capstone.summary,
   },
   "background.html": {
     title: "Application Security Career | Kevin Dsouza",
@@ -69,61 +83,92 @@ export function sitemapUrls() {
 
 export const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${new URL("sitemap.xml", siteUrl)}\n`;
 
-function structuredData(page, metadata) {
-  const { url, title, description, label, type } = metadata;
-  const webPage = {
-    "@id": `${url}#webpage`,
-    url,
-    name: title,
-    description,
-    inLanguage: "en",
-    isPartOf: { "@id": websiteId },
-  };
-
-  if (page === "index.html") {
-    const currentRole = experience.find(({ current }) => current);
-    return [
-      { "@type": "ProfilePage", ...webPage, mainEntity: { "@id": personId } },
-      {
-        "@type": "Person",
-        "@id": personId,
-        name: profile.name,
-        url,
-        jobTitle: currentRole.positions[0].title,
-        worksFor: { "@type": "Organization", name: currentRole.company },
-        sameAs: [profile.linkedin, profile.github],
-        knowsAbout: ["Application security", "Secure code review", "API security", "Threat modeling", "Security automation"],
-      },
-      {
-        "@type": "WebSite",
-        "@id": websiteId,
-        name: siteName,
-        url,
-        inLanguage: "en",
-        publisher: { "@id": personId },
-      },
-    ];
+function person(includeEducation) {
+  const current = experience.find(({ current }) => current);
+  const credentials = certifications.filter(c => !c.expired && c.url).map(c => ({
+    "@type": "EducationalOccupationalCredential",
+    "@id": c.url,
+    url: c.url,
+    name: c.name,
+    alternateName: c.code,
+    credentialCategory: "Certification",
+    recognizedBy: { "@type": "Organization", name: "GIAC" },
+  }));
+  if (includeEducation) {
+    for (const item of education) {
+      credentials.push({
+        "@type": "EducationalOccupationalCredential", name: item.degree,
+        credentialCategory: "Degree",
+        provider: { "@type": "CollegeOrUniversity", name: item.school },
+      });
+    }
   }
+  return {
+    "@type": "Person",
+    ...personRef,
+    name: profile.name,
+    alternateName: [profile.publicationName, new URL(profile.github).pathname.slice(1)],
+    url: siteUrl,
+    jobTitle: current.positions[0].title,
+    description: profile.headline,
+    worksFor: { "@type": "Organization", name: current.company },
+    sameAs: [profile.linkedin, profile.github],
+    knowsAbout: ["Application security", "Product security", "Threat modeling", "Penetration testing", "DevSecOps", ...profile.focus],
+    hasCredential: credentials,
+    ...(includeEducation ? {
+      alumniOf: education.map(item => ({ "@type": "CollegeOrUniversity", name: item.school })),
+    } : {}),
+  };
+}
 
-  const breadcrumbId = `${url}#breadcrumbs`;
-  const documents = page === "blogs.html" ? researchDocuments() : [];
-  return [
-    {
-      "@type": type ?? "WebPage",
-      ...webPage,
-      breadcrumb: { "@id": breadcrumbId },
-      ...(documents.length ? { hasPart: documents.map(({ "@id": id }) => ({ "@id": id })) } : {}),
-    },
-    {
-      "@type": "BreadcrumbList",
-      "@id": breadcrumbId,
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
-        { "@type": "ListItem", position: 2, name: label, item: url },
-      ],
-    },
-    ...documents,
-  ];
+function structuredData(page, { url, title, description, label, type }) {
+  const webPage = {
+    "@type": type ?? "WebPage", "@id": url + "#webpage", url, name: title,
+    description, inLanguage: "en", isPartOf: { "@id": website["@id"] },
+  };
+  const graph = [webPage, website];
+  if (page === "index.html" || page === "about.html") {
+    webPage.mainEntity = personRef;
+    graph.push(person(page === "about.html"));
+  } else {
+    graph.push({ "@type": "Person", ...personRef, name: profile.name, url: siteUrl });
+    webPage.author = personRef;
+  }
+  if (label) {
+    const crumbs = [["Home", siteUrl]];
+    if (page === capstone.page) crumbs.push(["Writing", pageUrl("blogs.html")]);
+    crumbs.push([label, url]);
+    webPage.breadcrumb = { "@id": url + "#breadcrumbs" };
+    graph.push({
+      "@type": "BreadcrumbList", ...webPage.breadcrumb,
+      itemListElement: crumbs.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+    });
+  }
+  if (page === "blogs.html") {
+    const reports = researchDocuments();
+    webPage.hasPart = reports.map(({ "@id": id }) => ({ "@id": id }));
+    webPage.hasPart.push({ "@id": pageUrl(capstone.page) + "#article" });
+    graph.push(...reports);
+  }
+  if (page === "projects.html") {
+    webPage.mainEntity = {
+      "@type": "ItemList",
+      itemListElement: projects.map((item, i) => ({
+        "@type": "ListItem", position: i + 1, name: item.name, url: url + "#" + item.id,
+      })),
+    };
+  }
+  if (page === capstone.page) {
+    webPage.mainEntity = { "@id": url + "#article" };
+    const source = researchDocuments().find(report => report.headline === capstone.project.reportTitle);
+    graph.push({
+      "@type": "Article", ...webPage.mainEntity, url, headline: capstone.title,
+      description, inLanguage: "en", mainEntityOfPage: { "@id": webPage["@id"] },
+      author: { "@type": "Person", ...personRef, name: profile.name, url: siteUrl },
+      isBasedOn: source, articleSection: "Security research",
+    });
+  }
+  return graph;
 }
 
 function researchDocuments() {
@@ -140,7 +185,7 @@ function researchDocuments() {
       author: project.reportAuthors.map((name) => ({
         "@type": "Person",
         name,
-        ...(name === profile.name ? { "@id": personId } : {}),
+        ...([profile.name, profile.publicationName].includes(name) ? personRef : {}),
       })),
     };
   });
@@ -165,10 +210,12 @@ export function renderMetadata(page) {
   return [
     `<title>${escapeHtml(title)}</title>`,
     named("description", description),
+    page === "index.html" && verification.google && named("google-site-verification", verification.google),
+    page === "index.html" && verification.bing && named("msvalidate.01", verification.bing),
     noIndex ? named("robots", "noindex") : `<link rel="canonical" href="${escapeHtml(url)}">`,
     og("site_name", siteName),
     og("locale", "en_US"),
-    og("type", "website"),
+    og("type", page === capstone.page ? "article" : "website"),
     og("title", social.title),
     og("description", social.description),
     og("url", url),

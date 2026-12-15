@@ -60,6 +60,8 @@
     if (!tabs.length || panels.some((panel) => !panel)) return;
 
     let selected = -1;
+    // Match the career strip's CSS breakpoint without forcing layout on startup.
+    const compact = list.matches(".role-tabs") ? matchMedia("(max-width: 41rem)") : null;
     let vertical = false;
     list.setAttribute("role", "tablist");
     tabs.forEach((tab, index) => {
@@ -72,19 +74,21 @@
     });
 
     function setOrientation() {
-      const first = tabs[0].getBoundingClientRect();
-      const second = tabs[1]?.getBoundingClientRect();
-      vertical = Boolean(second && Math.abs(second.left - first.left) < 1);
+      vertical = Boolean(compact && !compact.matches);
       list.setAttribute("aria-orientation", vertical ? "vertical" : "horizontal");
       revealSelectedTab();
     }
 
     function isScrollable() {
-      return !vertical && list.scrollWidth > list.clientWidth;
+      return compact?.matches === true;
     }
 
     function revealSelectedTab() {
       if (selected < 0 || !isScrollable()) return;
+      if (selected === 0) {
+        list.scrollLeft = 0;
+        return;
+      }
       const bounds = list.getBoundingClientRect();
       const tab = tabs[selected].getBoundingClientRect();
       const left = bounds.left + list.clientLeft;
@@ -95,6 +99,7 @@
 
     function select(index, { focus = false, source = "sync" } = {}) {
       if (index < 0 || index >= tabs.length) return;
+      const initialFirstTab = selected === -1 && index === 0;
       if (index !== selected) {
         selected = index;
         tabs.forEach((tab, i) => {
@@ -106,7 +111,7 @@
         });
       }
       if (focus) tabs[index].focus({ preventScroll: isScrollable() });
-      revealSelectedTab();
+      if (!initialFirstTab) revealSelectedTab();
       onSelect(tabs[index], index, tabs.length, source);
     }
 
@@ -134,7 +139,7 @@
     });
 
     setOrientation();
-    window.addEventListener("resize", setOrientation);
+    if (compact) window.addEventListener("resize", setOrientation);
     return { tabs, panels, select };
   }
 
@@ -233,11 +238,11 @@
 
     const commands = {
       about: {
-        summary: "Kevin Dsouza\nApplication Security Engineer and Vice President at Citi.\nSecure code review, API security, penetration testing, and DevSecOps.",
+        summary: "Kevin Dsouza\nSenior Application Security Engineer and Vice President at Citi.\nSecure code review, API security, penetration testing, and DevSecOps.",
         link: ["/about.html", "Read Kevin's profile"],
       },
       skills: {
-        summary: "Application security: Threat modeling, secure code review, web and API security, risk prioritization\nAI security: AI security tooling and LLM application security\nDevSecOps: Burp Suite, Semgrep, Checkmarx, Snyk, Jenkins\nEngineering: Java / Spring, Python, Node.js, Bash, PowerShell\nGIAC certifications: GAIPS, GWEB, GWAPT\nGAIPS badge: https://www.credly.com/badges/3f108892-73cf-44f4-a2f4-f4421c11cd26",
+        summary: "Application security: Threat modeling, secure code review, web and API security, risk prioritization\nAI security: AI security tooling and LLM application security\nDevSecOps: Burp Suite, Semgrep, Checkmarx, Snyk, Jenkins\nEngineering: Java / Spring, Python, Node.js, Bash, PowerShell\nGIAC certifications: GAIPS, GWEB, GWAPT\nGAIPS badge: https://www.credly.com/badges/3f108892-73cf-44f4-a2f4-f4421c11cd26\nVerify all three GIAC credentials on the About page.",
         link: ["/about.html#skills", "Explore security skills"],
       },
       projects: {
@@ -250,7 +255,7 @@
       },
       research: {
         summary: "Technical reports on open-source security scanning, network traffic analysis, and wireless security.",
-        link: ["/projects.html#research", "Read the security research"],
+        link: ["/blogs.html", "Read the security research"],
       },
       resume: {
         summary: "Open Kevin's resume as a PDF.",

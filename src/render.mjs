@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { profile, aboutCopy, careerFocus, skills, experience, education, certifications, projects, posts } from "./content.mjs";
+import { capstone, profile, aboutCopy, careerFocus, skills, experience, education, certifications, projects, posts } from "./content.mjs";
 import { renderMetadata } from "./seo.mjs";
 
 export const escape = (value) =>
@@ -13,7 +13,7 @@ function icon(name, className = "") {
   const filename = name === "fingerprint" ? "scan-line" : name;
   if (!iconSources.has(filename)) {
     const location = new URL(`../assets/icons/${filename}.svg`, import.meta.url);
-    iconSources.set(filename, readFileSync(location, "utf8"));
+    iconSources.set(filename, readFileSync(location, "utf8").trim().replace(/>\s+</g, "><").replace(/\r?\n\s*/g, " "));
   }
   return iconSources.get(filename).replace("<svg", `<svg aria-hidden="true" focusable="false" class="icon ${className}"`);
 }
@@ -43,13 +43,14 @@ function terminalButton(label = "Portfolio terminal") {
 }
 
 function header(page, base) {
-  const currentPage = page === "background.html" ? "experience.html" : page;
+  const currentPage = page === "background.html" ? "experience.html" : page === capstone.page ? "blogs.html" : page;
+  const active = page === capstone.page ? ' aria-current="location"' : ' aria-current="page"';
   const navLinks = navItems.map(([href, label]) =>
-    `<a href="${base}${href}"${currentPage === href ? ' aria-current="page"' : ""}>${label}</a>`).join("");
+    `<a href="${href === "index.html" ? "/" : base + href}"${currentPage === href ? active : ""}>${label}</a>`).join("");
   return `<a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="${base}index.html" aria-label="${e(profile.name)} home">
+        <a class="brand" href="/" aria-label="${e(profile.name)} home">
           <span class="brand-mark" aria-hidden="true">${icon("shield-check")}</span>
           <span>${e(profile.name)}</span>
         </a>
@@ -109,13 +110,14 @@ export function layout(page, content) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  ${renderMetadata(page)}
   <meta name="theme-color" content="#0c1117">
   <meta name="color-scheme" content="dark">
   <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="${base}assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="${base}assets/css/site.css">
+  <link rel="stylesheet" href="${base}assets/css/site.css">${["experience.html", "background.html"].includes(page) ? '\n  <link rel="stylesheet" href="assets/css/career.css">' : ""}
+  <link rel="preload" href="${base}assets/fonts/ibm-plex-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <script src="${base}assets/js/app.js" defer></script>
+  ${renderMetadata(page)}
 </head>
 <body data-page="${page}">
   ${header(page, base)}
@@ -200,11 +202,16 @@ function featuredProject(project) {
 }
 
 function reportLink(project) {
-  return link(`assets/files/${project.report}`, "Read report (PDF)", {
+  const label = `${project.reportLabel} (PDF)`;
+  return link(`assets/files/${project.report}`, label, {
     glyph: "file-text",
     className: "text-link report-link",
-    accessibleLabel: `Read report (PDF) for ${project.reportTitle}`,
+    accessibleLabel: `${label} — ${project.reportTitle}`,
   });
+}
+
+function capstoneLink(project) {
+  return project === capstone.project ? link(capstone.page, "How we combined three scanner reports") : "";
 }
 
 function reportCard(project, showBibliography = false) {
@@ -215,7 +222,8 @@ function reportCard(project, showBibliography = false) {
       ${showBibliography ? `<p class="report-byline">${e(project.reportAuthors.join(", "))}</p>` : ""}
       <div class="inline-links">
         ${reportLink(project)}
-        ${link(`projects.html#${project.id}`, "Case study", { accessibleLabel: `Case study: ${project.name}` })}
+        ${link(`projects.html#${project.id}`, "Case study", { accessibleLabel: `Case study for ${project.name}` })}
+        ${capstoneLink(project)}
       </div>
     </div>
   </article>`;
@@ -223,7 +231,7 @@ function reportCard(project, showBibliography = false) {
 
 function credentialCodes() {
   return certifications.filter((credential) => !credential.expired).map((credential) =>
-    credential.url ? link(credential.url, credential.code, { external: true }) : `<span>${e(credential.code)}</span>`).join("");
+    credential.url ? link(credential.url, credential.code, { external: true, accessibleLabel: `${credential.code} — verify ${credential.name} on Credly` }) : `<span>${e(credential.code)}</span>`).join("");
 }
 
 export function home() {
@@ -261,10 +269,10 @@ export function home() {
 }
 
 function certificationCard(credential) {
-  return `<article class="card certification${credential.expired ? " expired" : ""}">
+  return `<article${credential.url ? ` id="${e(credential.code.toLowerCase())}"` : ""} class="card certification${credential.expired ? " expired" : ""}">
     <div class="cert-top"><span class="credential-icon">${icon("award")}</span><span class="cert-code">${e(credential.code)}</span></div>
     <div><h3>${e(credential.name)}</h3><p>Issued ${e(credential.date)}${credential.expired ? " · Expired" : ""}</p></div>
-    ${credential.url ? link(credential.url, "Verify credential", { external: true, glyph: "external-link" }) : ""}
+    ${credential.url ? link(credential.url, `Verify ${credential.code} on Credly`, { external: true, glyph: "external-link" }) : ""}
   </article>`;
 }
 
@@ -276,7 +284,7 @@ export function about() {
     <div class="about-narrative">${aboutCopy.map((paragraph) => `<p>${e(paragraph)}</p>`).join("")}</div>
     <aside class="card about-focus">
       <span class="credential-icon">${icon("layers")}</span><h2>Engineering focus</h2>
-      ${tags(profile.focus)}<p>${e(careerFocus)}</p>${link("#skills", "Explore security skills")}
+      ${tags(profile.focus)}<p>${e(careerFocus)}</p><div class="inline-links">${link("#skills", "Explore security skills")}${link("experience.html#citi", "Application security at Citi")}</div>
     </aside>
   </section>
   <section id="skills" class="section wrap">
@@ -287,7 +295,7 @@ export function about() {
     </article>`).join("")}</div>
   </section>
   <section id="certifications" class="section research-band"><div class="wrap">
-    ${sectionHeading("Professional credentials", "Certifications")}
+    ${sectionHeading("Professional credentials", "GIAC certifications & past credentials")}
     <div class="certification-list">${certifications.map(certificationCard).join("")}</div>
   </div></section>
   <section class="section wrap">
@@ -376,15 +384,15 @@ function projectCard(project) {
         </dl>
       </details>
       ${project.availability ? `<p class="availability">${icon("lock-keyhole")} ${e(project.availability)}</p>` : ""}
-      ${project.report ? reportLink(project) : ""}
+      ${project.report ? `<div class="inline-links">${reportLink(project)}${capstoneLink(project)}</div>` : ""}
     </div>
   </article>`;
 }
 
 export function projectPage() {
   const research = projects.filter((project) => project.category === "Research");
-  return `${pageIntro("Project portfolio", "Applied security engineering.",
-    "Security automation, secure delivery, and research on application, network, and wireless controls.",
+  return `${pageIntro("Project portfolio", "Security automation & DevSecOps projects.",
+    "How I used GitHub for secure code review and Jenkins for release checks, with research on application, network, and wireless security.",
     link(profile.github, "GitHub profile", { className: "button secondary-button", external: true }))}
   <nav class="wrap jump-nav" aria-label="Project sections">
     ${link("#engineering", "Security engineering")}${link("#research", "Research")}${link("#earlier-work", "Earlier work")}
@@ -407,25 +415,51 @@ export function blogPage() {
   const writing = posts.map((post) => `<article class="card blog-entry">
     <p class="eyebrow">${e(post.category)}</p><h3>${e(post.title)}</h3><p>${e(post.description)}</p>
   </article>`);
-  return `${pageIntro("Writing", "Security research & writing.",
-    "Technical reports on vulnerability discovery, network monitoring, and wireless security controls.")}
+  return `${pageIntro("Writing", "Cybersecurity research & writing.",
+    "Three reports I co-authored on security scanning, network monitoring, and wireless security. Each includes the original paper or presentation and a project summary.")}
   <section class="section wrap writing-section">
     ${sectionHeading("Research library", "Original technical reports", link("projects.html#research", "Research case studies"))}
     <div class="report-grid">${researchReports().map((project) => reportCard(project, true)).join("")}</div>
   </section>
   <section class="wrap journal-section">
     <div class="card journal-note"><span class="credential-icon">${icon("book-open")}</span>
-      <div><h2>Blog</h2><p>${writing.length ? "Articles on application and product security." : "Blog posts are forthcoming. The technical reports above are available now."}</p></div>
+      <div><h2>${e(capstone.title)}</h2><p>${e(capstone.summary)}</p>
+        ${link(capstone.page, "Read the Northeastern capstone summary")}</div>
     </div>
     ${writing.join("")}
   </section>`;
+}
+
+export function scannerResearch() {
+  const project = capstone.project;
+  return `<article class="research-article">
+    <nav class="wrap inline-links" aria-label="Breadcrumb">
+      ${link("/", "Home")} ${link("blogs.html", "Writing")} <span aria-current="page">Security scanner reporting</span>
+    </nav>
+    ${pageIntro("Northeastern University · Capstone", capstone.title, capstone.summary)}
+    <div class="wrap article-body">
+      <div class="article-credit">
+        <p class="meta">${link("/", profile.name)} · Volunteer capstone, Sep–Dec 2022</p>
+        ${reportLink(project)}
+      </div>
+      ${capstone.sections.map(({ heading, paragraphs }) => `<section>
+        <h2>${e(heading)}</h2>${paragraphs.map(text => `<p>${e(text)}</p>`).join("")}
+      </section>`).join("")}
+      <section class="card card-content">
+        <h2>Original capstone presentation</h2>
+        <p>${e(project.reportTitle)} · ${e(project.reportAuthors.join(", "))}</p>
+        <p>See slides 2–5 for the requirements and reporting workflow, and slide 10 for the proposed next steps.</p>
+        <div class="inline-links">${reportLink(project)}${link("projects.html#scanner", "Scanner project details")}${link("experience.html#neu-research", "My capstone role")}</div>
+      </section>
+    </div>
+  </article>`;
 }
 
 export function notFound() {
   return `<section class="wrap not-found">
     <p class="eyebrow">404 · Page not found</p><h1>This page is unavailable.</h1>
     <p>Browse the portfolio or find a security project.</p>
-    <div class="inline-links">${link("/index.html", "Portfolio home", { className: "button primary-button" })}
+    <div class="inline-links">${link("/", "Portfolio home", { className: "button primary-button" })}
       ${link("/projects.html", "Browse projects", { className: "button secondary-button" })}</div>
   </section>`;
 }

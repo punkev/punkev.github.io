@@ -8,8 +8,10 @@ import {
   career,
   projectPage,
   blogPage,
+  scannerResearch,
   notFound,
 } from "../src/render.mjs";
+import { capstone } from "../src/content.mjs";
 import { robotsTxt, sitemapUrls } from "../src/seo.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -20,6 +22,7 @@ const pages = [
   ["background.html", career],
   ["projects.html", projectPage],
   ["blogs.html", blogPage],
+  [capstone.page, scannerResearch],
   ["404.html", notFound],
 ];
 const dist = path.join(root, "dist");

@@ -58,6 +58,14 @@ assert.equal(
   gaips?.url,
   "https://www.credly.com/badges/3f108892-73cf-44f4-a2f4-f4421c11cd26",
 );
+for (const [code, id] of Object.entries({
+  GWEB: "cceae2ae-df07-4df8-a259-3a5f69b6572d",
+  GWAPT: "86eb8a72-6c40-46fa-82e5-f695f7a37981",
+})) {
+  const badge = certifications.find(c => c.code === code);
+  assert.equal(badge?.url, `https://www.credly.com/badges/${id}`);
+  assert.equal(badge.expired, false);
+}
 assert.ok(
   experience
     .find((x) => x.id === "neu-research")
